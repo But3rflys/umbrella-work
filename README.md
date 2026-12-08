@@ -59,16 +59,16 @@ MusicUI: unzip the archive, put `MusicUI.lua` into `scripts`, run `MusicUI.exe`.
 | script | downloads | latest |
 | --- | --- | --- |
 | [Lane Pull](scripts/lane_pull) | 554 | `lane-pull-v1.0.4` |
-| [DS Spot Block](scripts/ds_spot_block) | 108 | `ds-spot-block-v1.0.1` |
+| [DS Spot Block](scripts/ds_spot_block) | 109 | `ds-spot-block-v1.0.1` |
 | [Custom Background](scripts/custom_background) | 158 | `custom-background-v1.0.0` |
-| [Auto Stack](scripts/auto_stack) | 292 | `auto-stack-v1.1.0` |
-| [Draft Helper](scripts/draft_helper) | 2587 | `draft-helper-v2.0.0-beta.22` |
-| [MusicUI](scripts/musicui) | 1517 | `musicui-v1.0.8` |
+| [Auto Stack](scripts/auto_stack) | 293 | `auto-stack-v1.1.0` |
+| [Draft Helper](scripts/draft_helper) | 2590 | `draft-helper-v2.0.0-beta.22` |
+| [MusicUI](scripts/musicui) | 1522 | `musicui-v1.0.8` |
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset=".github/stats/stats-dark.svg">
   <img alt="Downloads over time" src=".github/stats/stats-light.svg" width="840">
 </picture>
 
-2026-12-07
+2026-12-08
 <!-- stats:end -->
