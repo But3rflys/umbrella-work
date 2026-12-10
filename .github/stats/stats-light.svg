@@ -1,24 +1,24 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 840 280" width="840" height="280" role="img" aria-label="Downloads: 5628">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 840 280" width="840" height="280" role="img" aria-label="Downloads: 5644">
 <rect width="840" height="280" fill="#ffffff"/>
 <text x="26" y="34" font-family="ui-sans-serif, -apple-system, Segoe UI, Roboto, Helvetica, Arial, sans-serif" font-size="15" font-weight="600" fill="#141412">Загрузки, всего</text>
 <line x1="56" y1="242.0" x2="814" y2="242.0" stroke="#ebeae6" stroke-width="1"/>
-<text x="46" y="246.0" text-anchor="end" font-family="ui-sans-serif, -apple-system, Segoe UI, Roboto, Helvetica, Arial, sans-serif" font-size="11" fill="#5c5b55">4930</text>
-<line x1="56" y1="196.9" x2="814" y2="196.9" stroke="#ebeae6" stroke-width="1"/>
-<text x="46" y="200.9" text-anchor="end" font-family="ui-sans-serif, -apple-system, Segoe UI, Roboto, Helvetica, Arial, sans-serif" font-size="11" fill="#5c5b55">5128</text>
+<text x="46" y="246.0" text-anchor="end" font-family="ui-sans-serif, -apple-system, Segoe UI, Roboto, Helvetica, Arial, sans-serif" font-size="11" fill="#5c5b55">4960</text>
+<line x1="56" y1="197.0" x2="814" y2="197.0" stroke="#ebeae6" stroke-width="1"/>
+<text x="46" y="201.0" text-anchor="end" font-family="ui-sans-serif, -apple-system, Segoe UI, Roboto, Helvetica, Arial, sans-serif" font-size="11" fill="#5c5b55">5155</text>
 <line x1="56" y1="152.0" x2="814" y2="152.0" stroke="#ebeae6" stroke-width="1"/>
-<text x="46" y="156.0" text-anchor="end" font-family="ui-sans-serif, -apple-system, Segoe UI, Roboto, Helvetica, Arial, sans-serif" font-size="11" fill="#5c5b55">5325</text>
-<line x1="56" y1="107.1" x2="814" y2="107.1" stroke="#ebeae6" stroke-width="1"/>
-<text x="46" y="111.1" text-anchor="end" font-family="ui-sans-serif, -apple-system, Segoe UI, Roboto, Helvetica, Arial, sans-serif" font-size="11" fill="#5c5b55">5522</text>
+<text x="46" y="156.0" text-anchor="end" font-family="ui-sans-serif, -apple-system, Segoe UI, Roboto, Helvetica, Arial, sans-serif" font-size="11" fill="#5c5b55">5350</text>
+<line x1="56" y1="107.0" x2="814" y2="107.0" stroke="#ebeae6" stroke-width="1"/>
+<text x="46" y="111.0" text-anchor="end" font-family="ui-sans-serif, -apple-system, Segoe UI, Roboto, Helvetica, Arial, sans-serif" font-size="11" fill="#5c5b55">5545</text>
 <line x1="56" y1="62.0" x2="814" y2="62.0" stroke="#ebeae6" stroke-width="1"/>
-<text x="46" y="66.0" text-anchor="end" font-family="ui-sans-serif, -apple-system, Segoe UI, Roboto, Helvetica, Arial, sans-serif" font-size="11" fill="#5c5b55">5720</text>
+<text x="46" y="66.0" text-anchor="end" font-family="ui-sans-serif, -apple-system, Segoe UI, Roboto, Helvetica, Arial, sans-serif" font-size="11" fill="#5c5b55">5740</text>
 <line x1="56" y1="242.0" x2="814" y2="242.0" stroke="#d7d6d1" stroke-width="1"/>
-<path d="M 56.0 242.0 L 56.0 219.7 L 82.1 214.4 L 108.3 210.8 L 134.4 208.5 L 160.6 205.5 L 186.7 200.3 L 212.8 193.0 L 239.0 187.3 L 265.1 185.3 L 291.2 181.4 L 317.4 177.7 L 343.5 172.7 L 369.7 158.6 L 395.8 150.4 L 421.9 141.3 L 448.1 133.5 L 474.2 130.1 L 500.3 124.2 L 526.5 121.0 L 552.6 116.5 L 578.8 111.7 L 604.9 108.3 L 631.0 103.0 L 657.2 100.5 L 683.3 96.4 L 709.4 93.2 L 735.6 90.5 L 761.7 88.0 L 787.9 84.8 L 814.0 83.0 L 814.0 242.0 Z" fill="#141412" fill-opacity="0.05"/>
-<polyline points="56.0,219.7 82.1,214.4 108.3,210.8 134.4,208.5 160.6,205.5 186.7,200.3 212.8,193.0 239.0,187.3 265.1,185.3 291.2,181.4 317.4,177.7 343.5,172.7 369.7,158.6 395.8,150.4 421.9,141.3 448.1,133.5 474.2,130.1 500.3,124.2 526.5,121.0 552.6,116.5 578.8,111.7 604.9,108.3 631.0,103.0 657.2,100.5 683.3,96.4 709.4,93.2 735.6,90.5 761.7,88.0 787.9,84.8 814.0,83.0" fill="none" stroke="#141412" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
-<circle cx="814.0" cy="83.0" r="4.5" fill="#141412" stroke="#ffffff" stroke-width="2"/>
-<text x="814.0" y="69.0" text-anchor="end" font-family="ui-sans-serif, -apple-system, Segoe UI, Roboto, Helvetica, Arial, sans-serif" font-size="13" font-weight="600" fill="#141412">5628</text>
-<text x="56.0" y="266" text-anchor="middle" font-family="ui-sans-serif, -apple-system, Segoe UI, Roboto, Helvetica, Arial, sans-serif" font-size="11" fill="#5c5b55">11-09</text>
-<text x="239.0" y="266" text-anchor="middle" font-family="ui-sans-serif, -apple-system, Segoe UI, Roboto, Helvetica, Arial, sans-serif" font-size="11" fill="#5c5b55">11-16</text>
-<text x="421.9" y="266" text-anchor="middle" font-family="ui-sans-serif, -apple-system, Segoe UI, Roboto, Helvetica, Arial, sans-serif" font-size="11" fill="#5c5b55">11-23</text>
-<text x="631.0" y="266" text-anchor="middle" font-family="ui-sans-serif, -apple-system, Segoe UI, Roboto, Helvetica, Arial, sans-serif" font-size="11" fill="#5c5b55">12-02</text>
-<text x="814.0" y="266" text-anchor="middle" font-family="ui-sans-serif, -apple-system, Segoe UI, Roboto, Helvetica, Arial, sans-serif" font-size="11" fill="#5c5b55">12-09</text>
+<path d="M 56.0 242.0 L 56.0 221.0 L 82.1 217.3 L 108.3 215.0 L 134.4 212.0 L 160.6 206.7 L 186.7 199.3 L 212.8 193.5 L 239.0 191.5 L 265.1 187.5 L 291.2 183.8 L 317.4 178.8 L 343.5 164.5 L 369.7 156.2 L 395.8 146.9 L 421.9 139.1 L 448.1 135.6 L 474.2 129.6 L 500.3 126.4 L 526.5 121.8 L 552.6 116.9 L 578.8 113.5 L 604.9 108.2 L 631.0 105.6 L 657.2 101.5 L 683.3 98.2 L 709.4 95.5 L 735.6 92.9 L 761.7 89.7 L 787.9 87.8 L 814.0 84.2 L 814.0 242.0 Z" fill="#141412" fill-opacity="0.05"/>
+<polyline points="56.0,221.0 82.1,217.3 108.3,215.0 134.4,212.0 160.6,206.7 186.7,199.3 212.8,193.5 239.0,191.5 265.1,187.5 291.2,183.8 317.4,178.8 343.5,164.5 369.7,156.2 395.8,146.9 421.9,139.1 448.1,135.6 474.2,129.6 500.3,126.4 526.5,121.8 552.6,116.9 578.8,113.5 604.9,108.2 631.0,105.6 657.2,101.5 683.3,98.2 709.4,95.5 735.6,92.9 761.7,89.7 787.9,87.8 814.0,84.2" fill="none" stroke="#141412" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="814.0" cy="84.2" r="4.5" fill="#141412" stroke="#ffffff" stroke-width="2"/>
+<text x="814.0" y="70.2" text-anchor="end" font-family="ui-sans-serif, -apple-system, Segoe UI, Roboto, Helvetica, Arial, sans-serif" font-size="13" font-weight="600" fill="#141412">5644</text>
+<text x="56.0" y="266" text-anchor="middle" font-family="ui-sans-serif, -apple-system, Segoe UI, Roboto, Helvetica, Arial, sans-serif" font-size="11" fill="#5c5b55">11-10</text>
+<text x="239.0" y="266" text-anchor="middle" font-family="ui-sans-serif, -apple-system, Segoe UI, Roboto, Helvetica, Arial, sans-serif" font-size="11" fill="#5c5b55">11-17</text>
+<text x="421.9" y="266" text-anchor="middle" font-family="ui-sans-serif, -apple-system, Segoe UI, Roboto, Helvetica, Arial, sans-serif" font-size="11" fill="#5c5b55">11-24</text>
+<text x="631.0" y="266" text-anchor="middle" font-family="ui-sans-serif, -apple-system, Segoe UI, Roboto, Helvetica, Arial, sans-serif" font-size="11" fill="#5c5b55">12-03</text>
+<text x="814.0" y="266" text-anchor="middle" font-family="ui-sans-serif, -apple-system, Segoe UI, Roboto, Helvetica, Arial, sans-serif" font-size="11" fill="#5c5b55">12-10</text>
 </svg>
