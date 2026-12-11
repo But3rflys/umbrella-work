@@ -58,17 +58,17 @@ MusicUI: unzip the archive, put `MusicUI.lua` into `scripts`, run `MusicUI.exe`.
 <!-- stats:start -->
 | script | downloads | latest |
 | --- | --- | --- |
-| [Lane Pull](scripts/lane_pull) | 554 | `lane-pull-v1.0.4` |
-| [DS Spot Block](scripts/ds_spot_block) | 109 | `ds-spot-block-v1.0.1` |
-| [Custom Background](scripts/custom_background) | 159 | `custom-background-v1.0.0` |
-| [Auto Stack](scripts/auto_stack) | 294 | `auto-stack-v1.1.0` |
-| [Draft Helper](scripts/draft_helper) | 2597 | `draft-helper-v2.0.0-beta.22` |
-| [MusicUI](scripts/musicui) | 1531 | `musicui-v1.0.8` |
+| [Lane Pull](scripts/lane_pull) | 557 | `lane-pull-v1.0.4` |
+| [DS Spot Block](scripts/ds_spot_block) | 110 | `ds-spot-block-v1.0.1` |
+| [Custom Background](scripts/custom_background) | 162 | `custom-background-v1.0.0` |
+| [Auto Stack](scripts/auto_stack) | 295 | `auto-stack-v1.1.0` |
+| [Draft Helper](scripts/draft_helper) | 2602 | `draft-helper-v2.0.0-beta.22` |
+| [MusicUI](scripts/musicui) | 1537 | `musicui-v1.0.8` |
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset=".github/stats/stats-dark.svg">
   <img alt="Downloads over time" src=".github/stats/stats-light.svg" width="840">
 </picture>
 
-2026-12-10
+2026-12-11
 <!-- stats:end -->
