@@ -25,7 +25,6 @@
 
 ```powershell
 $tool = Join-Path $env:USERPROFILE '.agents\skills\umbrella-lua\scripts\luatool.exe'
-$env:UMBRELLA_LUA_NO_UPDATE = '1'
 & $tool version
 & $tool locate
 & $tool doctor
@@ -57,7 +56,7 @@ $env:UMBRELLA_LUA_NO_UPDATE = '1'
 
 `check FILE --strict --explain` показывает строки с ошибками. При предупреждениях и пропущенных проверках он возвращает код 1. Перед изменением меню сохрани исходник для сравнения через `--against`.
 
-Проверка кода выполняется локально. Без `UMBRELLA_LUA_NO_UPDATE=1` команды `new`, `migrate` и текстовый `check` могут раз в сутки запросить список релизов GitHub, а `version` делает это при каждом вызове. Установленная версия автоматически не меняется.
+Проверка кода выполняется локально. Команды `new`, `migrate` и текстовый `check` проверяют обновления на GitHub не чаще раза в сутки, а `version` при каждом вызове. Агент сообщает о новой версии и устанавливает её только по просьбе. Чтобы отключить проверку обновлений, задай `UMBRELLA_LUA_NO_UPDATE=1`.
 
 ## Сборка из исходников
 
@@ -94,4 +93,4 @@ python tools/import_api.py C:\path\to\Umbrella-API --check
 
 ## English
 
-For a checkout of `main`, [build the tool](#сборка-из-исходников) first. For a published release, unpack the ZIP. Copy the `umbrella-lua` folder into your agent's skills directory and restart it. Use `luatool locate` to find Umbrella and `doctor` to check the installation. Use `api search` to look up a function offline. Extended entries depend on the target build. Run `check FILE --strict --explain` before and after changes. Keep persistent script data in a dedicated `db` subtree. Set `UMBRELLA_LUA_NO_UPDATE=1` to disable release checks.
+For a checkout of `main`, [build the tool](#сборка-из-исходников) first. For a published release, unpack the ZIP. Copy the `umbrella-lua` folder into your agent's skills directory and restart it. Use `luatool locate` to find Umbrella and `doctor` to check the installation. Use `api search` to look up a function offline. Extended entries depend on the target build. Run `check FILE --strict --explain` before and after changes. Keep persistent script data in a dedicated `db` subtree. The agent tells you when a new release is available and installs it on request. Set `UMBRELLA_LUA_NO_UPDATE=1` to disable release checks.
