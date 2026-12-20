@@ -59,9 +59,9 @@ MusicUI: unzip the archive, put `MusicUI.lua` into `scripts`, run `MusicUI.exe`.
 | script | downloads | latest |
 | --- | --- | --- |
 | [Lane Pull](scripts/lane_pull) | 564 | `lane-pull-v1.0.4` |
-| [DS Spot Block](scripts/ds_spot_block) | 113 | `ds-spot-block-v1.0.1` |
+| [DS Spot Block](scripts/ds_spot_block) | 114 | `ds-spot-block-v1.0.1` |
 | [Custom Background](scripts/custom_background) | 173 | `custom-background-v1.0.0` |
-| [Auto Stack](scripts/auto_stack) | 299 | `auto-stack-v1.1.0` |
+| [Auto Stack](scripts/auto_stack) | 300 | `auto-stack-v1.1.0` |
 | [Draft Helper](scripts/draft_helper) | 2618 | `draft-helper-v2.0.0-beta.22` |
 | [MusicUI](scripts/musicui) | 1578 | `musicui-v1.0.8` |
 
