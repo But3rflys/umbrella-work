@@ -1,20 +1,18 @@
 # Steam
-Table to with Steam API functions
 
 Steam.SetPersonaName(name: string)
-  Sets the player name, stores it on the server and publishes the changes to all friends who are online.
-  name: The name to set
+  Изменяет имя профиля в Steam. Друзья в сети увидят новое имя.
+
 Steam.GetPersonaName() -> string
-  Returns the local players name. This is the same name as on the users community profile page.
+  Возвращает имя локального игрока из профиля Steam.
+
 Steam.GetGameLanguage() -> string
-  Returns the current game language.
+  Текущий язык игры. В дополнительном справочнике также допускается `nil`. Перед обработкой строки проверь результат.
+
 Steam.GetProfilePictureBySteamId(steamID64: integer, [large: boolean = false]) -> integer
-  ! This function works only if you already got player's user information (EMsg_ClientRequestFriendData). That means you should be in the same game with the player or he should be in your friend list.
-  Returns the handle of the profile picture of the given Steam ID.
-  steamID64: The Steam ID of the player
-  large: Whether to get the large profile picture
+  Возвращает идентификатор изображения по SteamID64.
+
 Steam.GetProfilePictureByAccountId(steamID64: integer, [large: boolean = false]) -> integer
-  ! This function works only if you already got player's user information (EMsg_ClientRequestFriendData). That means you should be in the same game with the player or he should be in your friend list.
-  Returns the handle of the profile picture of the given account id.
-  steamID64: The account id of the player
-  large: Whether to get the large profile picture
+  Возвращает идентификатор изображения по Account ID. Несмотря на имя параметра `steamID64`, здесь нужен ID аккаунта.
+
+Изображение доступно, когда клиент уже получил данные игрока, например для друга или участника текущего матча. Параметр `large` запрашивает увеличенный вариант.

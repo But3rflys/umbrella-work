@@ -47,8 +47,8 @@ NPC.GetStatesDuration(npc: CNPC, states: integer[], [only_active_states: boolean
   only_active_states: if true then check only states that active on unit, otherwise check all states. e.g. rooted while debuff immune
 ```lua
 local states_to_check = {
-		[Enum.ModifierState.MODIFIER_STATE_STUNNED] = true,
-		[Enum.ModifierState.MODIFIER_STATE_HEXED] = true,
+	[Enum.ModifierState.MODIFIER_STATE_STUNNED] = true,
+	[Enum.ModifierState.MODIFIER_STATE_HEXED] = true,
 }
 local states = NPC.GetStatesDuration(unit, states_to_check)
 local hex_duration = states[Enum.ModifierState.MODIFIER_STATE_HEXED]
@@ -220,9 +220,6 @@ NPC.GetPaddedCollisionRadius(npc: CNPC) -> number
 NPC.GetCollisionPadding(npc: CNPC) -> number
   Returns the collision including padding of this NPC.
   npc: target npc
-NPC.GetPaddedCollisionRadius(npc: CNPC) -> number
-  Returns the ring radius of this NPC.
-  npc: target npc
 NPC.GetProjectileCollisionSize(npc: CNPC) -> number
   ! see: <https://dota2.fandom.com/wiki/Unit\_Size#Collision\_Size>
   Returns the collision size of the CNPC. Collision size is the internal size that prevents other units from passing through.
@@ -346,8 +343,8 @@ NPC.GetAttachment(npc: CNPC, name: string) -> Vector
   Returns the attachment position of the CNPC by the name.
   npc: target npc
   name: attachment name. e.g. "attach_hitloc"
-```lua
--- attachments.txt
+  Имена точек привязки из `attachments.txt`.
+```text
 attach_hitloc
 attach_eye_r
 attach_eye_l

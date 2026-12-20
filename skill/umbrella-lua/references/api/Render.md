@@ -98,15 +98,10 @@ Render.Text(font: integer, fontSize: number, text: string, pos: Vec2, color: Col
 Render.WorldToScreen(pos: Vector) -> Vec2, boolean
   Converts a 3D world position to a 2D screen position. Returns A Vec2 representing the 2D screen position and a boolean indicating visibility on the screen.
   pos: The 3D world position to be converted.
+  Пример переводит координаты центра карты в экранные.
 ```lua
--- Example: Convert the center of the map (0,0,0) to screen coordinates.
-local worldPos = Vector(0.0, 0.0, 0.0)
-local screenPos, isVisible = Render.WorldToScreen(worldPos)
-if isVisible then
-    Log.Write("Screen Position: " .. screenPos.x .. ", " .. screenPos.y)
-else
-    Log.Write("Position is not visible on the screen")
-end
+local pos, visible = Render.WorldToScreen(Vector(0, 0, 0))
+if visible then Render.FilledCircle(pos, 4, Color(255, 255, 255, 255)) end
 ```
 Render.ScreenSize() -> Vec2
   Retrieves the current screen size, returning it as a Vec2 where x is the width and y is the height of the screen.
@@ -257,8 +252,8 @@ Render.RenderRT(callback: fun():boolean?, handle: integer, pos: Vec2, color: Col
   scale: The scale factor for the render target.
   uvSizeMin: The minimum UV offset for texture mapping.
   uvSizeMax: The maximum UV offset for texture mapping.
+  По клику запускается анимация длительностью 0.6 секунды. `Render.RenderRT` передаёт результат колбэка вызывающему коду. Пока он равен `true`, вызывай `Render.MarkDirtyRT` для следующего кадра. После завершения анимации используется кэш.
 ```lua
--- render_target.lua
 local rt_w, rt_h = 256, 80
 local rt_handle = Render.FindOrCreateRT("example_rt", rt_w, rt_h)
 
@@ -270,55 +265,45 @@ local accent = Color(80, 200, 120, 255)
 local dim    = Color(160, 160, 160, 200)
 local rt_pos = Vec2(100, 100)
 
--- Animation state
 local anim_start = 0
-local anim_duration = 0.6 -- seconds
+local anim_duration = 0.6
 local is_animating = false
 local click_count = 0
 
--- Draw callback is invoked ONLY when the RT is dirty.
--- Returning true  tells the caller "content is still changing" (animation in progress).
--- Returning false tells the caller "content is now static" (bake is final).
--- The engine itself does NOT use this value — it is passed through as RenderRT's return.
 local function draw_rt_content()
-    local t = is_animating
-        and math.min((os.clock() - anim_start) / anim_duration, 1.0)
-        or 0
+	local t = is_animating
+		and math.min((os.clock() - anim_start) / anim_duration, 1.0)
+		or 0
 
-    Render.FilledRect(Vec2(0, 0), Vec2(rt_w, rt_h), bg)
-    Render.FilledRect(Vec2(0, rt_h - 8), Vec2(t * rt_w, rt_h), accent)
-    Render.Text(font, 14, "Clicks: " .. click_count, Vec2(10, 10), white)
+	Render.FilledRect(Vec2(0, 0), Vec2(rt_w, rt_h), bg)
+	Render.FilledRect(Vec2(0, rt_h - 8), Vec2(t * rt_w, rt_h), accent)
+	Render.Text(font, 14, "Clicks: " .. click_count, Vec2(10, 10), white)
 
-    if t >= 1.0 then
-        is_animating = false
-    end
+	if t >= 1.0 then
+		is_animating = false
+	end
 
-    return is_animating
+	return is_animating
 end
 
 return {
-    OnDraw = function()
-        -- Click inside the RT rect -> start a new animation
-        if Input.IsKeyDownOnce(Enum.ButtonCode.KEY_MOUSE1)
-            and Input.IsCursorInRect(rt_pos.x, rt_pos.y, rt_w, rt_h) then
-            click_count = click_count + 1
-            anim_start = os.clock()
-            is_animating = true
-            Render.MarkDirtyRT(rt_handle)
-        end
+	OnDraw = function()
+		if Input.IsKeyDownOnce(Enum.ButtonCode.KEY_MOUSE1)
+			and Input.IsCursorInRect(rt_pos.x, rt_pos.y, rt_w, rt_h) then
+			click_count = click_count + 1
+			anim_start = os.clock()
+			is_animating = true
+			Render.MarkDirtyRT(rt_handle)
+		end
 
-        -- RenderRT returns true when it baked AND the callback returned true.
-        -- That means the animation is still playing, so mark dirty again
-        -- to force another bake next frame.
-        local still_updating = Render.RenderRT(draw_rt_content, rt_handle, rt_pos, white)
-        if still_updating then
-            Render.MarkDirtyRT(rt_handle)
-        end
+		local still_updating = Render.RenderRT(draw_rt_content, rt_handle, rt_pos, white)
+		if still_updating then
+			Render.MarkDirtyRT(rt_handle)
+		end
 
-        -- Print current state below the RT rect
-        local state = still_updating and "Redrawing (animation)" or "Cached (using RT)"
-        Render.Text(font, 12, state, Vec2(rt_pos.x, rt_pos.y + rt_h + 4), dim)
-    end
+		local state = still_updating and "Redrawing (animation)" or "Cached (using RT)"
+		Render.Text(font, 12, state, Vec2(rt_pos.x, rt_pos.y + rt_h + 4), dim)
+	end
 }
 ```
 Render.ResizeRT(handle: integer, [w: number = nil], [h: number = nil])

@@ -7,7 +7,7 @@ namespace LuaTool
     public enum Kind
     {
         None, MenuLib, MenuFn, Tab2, Tab3, Group, Gear, Widget, Attach, Found, UnknownMenu,
-        QLoc, QLocNew, Loc, LocGet, LocWrap, LocWrapLib, LocRegister, EnumRoot, EnumAlias, ApiFn
+        QLoc, QLocNew, Loc, LocGet, LocWrap, LocWrapLib, LocRegister, EnumRoot, EnumAlias, ApiModule, ApiFn
     }
 
     public sealed class TypeInfo
@@ -19,11 +19,8 @@ namespace LuaTool
         public int RefPos;
         public string Name;
         public string Module;
-
-        public bool WrappedAfterInsert(int insertPos)
-        {
-            return Wrapped || (GlobalRef && RefPos > insertPos);
-        }
+        public string MenuPath;
+        public string MenuClass;
 
         public static readonly TypeInfo None = new TypeInfo { Kind = Kind.None };
 
@@ -43,7 +40,9 @@ namespace LuaTool
 
         public TypeInfo With(Kind kind)
         {
-            return new TypeInfo { Kind = kind, Wrapped = Wrapped, WrapUnknown = WrapUnknown, GlobalRef = GlobalRef, RefPos = RefPos, Name = Name, Module = Module };
+            TypeInfo copy = (TypeInfo)MemberwiseClone();
+            copy.Kind = kind;
+            return copy;
         }
     }
 
@@ -55,8 +54,10 @@ namespace LuaTool
         public bool Wrapped;
         public bool WrappedKnown;
         public int ArgIndex;
+        public bool AtLoad;
         public TypeInfo Receiver;
         public Expr Call;
+        public string MenuPath;
     }
 
     public sealed class DictEntry
@@ -83,6 +84,15 @@ namespace LuaTool
         readonly Dictionary<LocalVar, TypeInfo> locals = new Dictionary<LocalVar, TypeInfo>();
         readonly Dictionary<string, TypeInfo> fields = new Dictionary<string, TypeInfo>();
         readonly Dictionary<LocalVar, int> ids = new Dictionary<LocalVar, int>();
+        readonly Dictionary<CallExpr, string> abilityCalls = new Dictionary<CallExpr, string>();
+        readonly Dictionary<LocalVar, CallExpr> initialCalls = new Dictionary<LocalVar, CallExpr>();
+        readonly HashSet<LocalVar> reassigned = new HashSet<LocalVar>();
+        readonly Dictionary<StringExpr, Expr> specialArgs = new Dictionary<StringExpr, Expr>();
+        readonly HashSet<Expr> guardTests = new HashSet<Expr>();
+        HashSet<string> activeGuards = new HashSet<string>();
+        readonly Dictionary<string, Expr> sources = new Dictionary<string, Expr>();
+        readonly List<MethodCallExpr> deferredMethods = new List<MethodCallExpr>();
+        int functionDepth;
         Expr pendingExpr;
         string pendingBase;
 
@@ -103,12 +113,12 @@ namespace LuaTool
         public readonly List<LocalStat> MenuAliases = new List<LocalStat>();
         Expr usageCall;
         public readonly List<Usage> Usages = new List<Usage>();
+        public readonly HashSet<string> ExtendedCalls = new HashSet<string>();
         public readonly List<Finding> ApiFindings = new List<Finding>();
         public readonly List<int> DashLines = new List<int>();
         public readonly List<StringExpr> Strings = new List<StringExpr>();
         public readonly HashSet<StringExpr> FindArgs = new HashSet<StringExpr>();
         public readonly List<Expr> RawMenuCalls = new List<Expr>();
-        public readonly List<BinaryExpr> Concats = new List<BinaryExpr>();
         public readonly HashSet<string> Guarded = new HashSet<string>();
         public readonly List<CallExpr> NewCalls = new List<CallExpr>();
         public readonly Dictionary<string, int> GlobalCalls = new Dictionary<string, int>();
@@ -116,11 +126,11 @@ namespace LuaTool
         public readonly Dictionary<string, List<int>> LocalDecls = new Dictionary<string, List<int>>();
         public readonly Dictionary<string, int> GlobalReadPos = new Dictionary<string, int>();
         public readonly List<KeyValuePair<string, StringExpr>> GameNames = new List<KeyValuePair<string, StringExpr>>();
+        public readonly Dictionary<StringExpr, string> SpecialOwners = new Dictionary<StringExpr, string>();
         public readonly List<KeyValuePair<string, LocalStat>> SelfInits = new List<KeyValuePair<string, LocalStat>>();
         public readonly List<KeyValuePair<int, string>> MenuPlaces = new List<KeyValuePair<int, string>>();
         public readonly HashSet<string> GlobalDefs = new HashSet<string>();
         public int AiBridgeUnguardedLine;
-        int aiGuard;
         public bool UsesAiBridge;
         public int AiBridgeLine;
         public bool UsesPolyLine;
@@ -159,6 +169,24 @@ namespace LuaTool
                 if (alias != null && alias.Name == "Menu" && alias.Local == null && ls.Vars[0].Name != "Menu") MenuAliases.Add(ls);
             }
             VisitBlock(root);
+            foreach (var entry in specialArgs)
+            {
+                Expr source = Unparen(entry.Value);
+                CallExpr call = source as CallExpr;
+                NameExpr name = source as NameExpr;
+                if (name != null && name.Local != null && !reassigned.Contains(name.Local))
+                    initialCalls.TryGetValue(name.Local, out call);
+                string owner;
+                if (call != null && abilityCalls.TryGetValue(call, out owner)) SpecialOwners[entry.Key] = owner;
+            }
+            foreach (MethodCallExpr method in deferredMethods)
+            {
+                string module = ResolveModule(PathKey(method.Obj));
+                if (module == null) continue;
+                List<Signature> signatures = api.Signatures(module, method.Method);
+                if (signatures != null && signatures[0].Source != null)
+                    CheckCall(method, module, method.Method, method.Args, true);
+            }
             CheckCallbacks(root);
         }
 
@@ -223,19 +251,34 @@ namespace LuaTool
             if (key != null) fields[key] = t;
         }
 
-        void VisitBlock(Block b)
+        internal static Expr Unparen(Expr e)
+        {
+            while (e is ParenExpr) e = ((ParenExpr)e).Inner;
+            return e;
+        }
+
+        void VisitFunction(FunctionExpr fn)
+        {
+            functionDepth++;
+            VisitBlock(fn.Body);
+            functionDepth--;
+        }
+
+        void VisitBlock(Block b, Expr condition = null, bool truth = true)
         {
             if (b == null) return;
-            int saved = aiGuard;
+            HashSet<string> saved = activeGuards;
+            activeGuards = new HashSet<string>(saved);
+            Assume(condition, truth);
             foreach (Stat s in b.Stats)
             {
                 VisitStat(s);
                 IfStat exit = s as IfStat;
-                if (exit != null && exit.Conds.Count == 1 && exit.Else == null && Mentions(exit.Conds[0], "ai_bridge")
+                if (exit != null && exit.Conds.Count == 1 && exit.Else == null
                     && exit.Blocks[0].Stats.Count > 0 && exit.Blocks[0].Stats[exit.Blocks[0].Stats.Count - 1] is ReturnStat)
-                    aiGuard++;
+                    Assume(exit.Conds[0], false);
             }
-            aiGuard = saved;
+            activeGuards = saved;
         }
 
         void Declare(string name, int line)
@@ -243,27 +286,6 @@ namespace LuaTool
             List<int> lines;
             if (!LocalDecls.TryGetValue(name, out lines)) { lines = new List<int>(); LocalDecls[name] = lines; }
             lines.Add(line);
-        }
-
-        static bool Mentions(Expr e, string name)
-        {
-            NameExpr n = e as NameExpr;
-            if (n != null) return n.Local == null && n.Name == name;
-            BinaryExpr b = e as BinaryExpr;
-            if (b != null) return Mentions(b.Left, name) || Mentions(b.Right, name);
-            UnaryExpr u = e as UnaryExpr;
-            if (u != null) return Mentions(u.Operand, name);
-            ParenExpr p = e as ParenExpr;
-            if (p != null) return Mentions(p.Inner, name);
-            IndexExpr ix = e as IndexExpr;
-            if (ix != null) return Mentions(ix.Obj, name);
-            CallExpr c = e as CallExpr;
-            if (c != null)
-            {
-                foreach (Expr a in c.Args) if (Mentions(a, name)) return true;
-                return Mentions(c.Func, name);
-            }
-            return false;
         }
 
         void VisitStat(Stat s)
@@ -283,6 +305,9 @@ namespace LuaTool
                     if (i < ls.Vars.Count)
                     {
                         locals[ls.Vars[i]] = t;
+                        RecordSource("L" + Id(ls.Vars[i]), ls.Values[i]);
+                        CallExpr initial = Unparen(ls.Values[i]) as CallExpr;
+                        if (initial != null && abilityCalls.ContainsKey(initial)) initialCalls[ls.Vars[i]] = initial;
                         if (ls.Values[i] is CallExpr || ls.Values[i] is MethodCallExpr) CreatedInto[ls.Values[i]] = ls.Vars[i];
                     }
                     CallExpr c = ls.Values[i] as CallExpr;
@@ -298,10 +323,12 @@ namespace LuaTool
             AssignStat a = s as AssignStat;
             if (a != null)
             {
+                CheckStorage(a);
                 foreach (Expr target in a.Targets)
                 {
                     NameExpr global = target as NameExpr;
                     if (global != null && global.Local == null) GlobalDefs.Add(global.Name);
+                    if (global != null && global.Local != null) reassigned.Add(global.Local);
                     IndexExpr ix = target as IndexExpr;
                     if (ix != null)
                     {
@@ -309,10 +336,13 @@ namespace LuaTool
                         if (!(ix.Key is StringExpr)) Eval(ix.Key);
                     }
                 }
+                TypeInfo[] values = new TypeInfo[a.Values.Count];
                 for (int i = 0; i < a.Values.Count; i++)
+                    values[i] = EvalWithTarget(a.Values[i], i < a.Targets.Count ? LastName(a.Targets[i]) : null);
+                for (int i = 0; i < a.Targets.Count; i++)
                 {
-                    TypeInfo t = EvalWithTarget(a.Values[i], i < a.Targets.Count ? LastName(a.Targets[i]) : null);
-                    if (i < a.Targets.Count) Assign(a.Targets[i], t);
+                    RecordSource(PathKey(a.Targets[i]), i < values.Length ? a.Values[i] : null);
+                    Assign(a.Targets[i], i < values.Length ? values[i] : TypeInfo.None);
                 }
                 return;
             }
@@ -321,24 +351,23 @@ namespace LuaTool
             DoStat d = s as DoStat;
             if (d != null) { VisitBlock(d.Body); return; }
             WhileStat w = s as WhileStat;
-            if (w != null) { GuardCondition(w.Cond); Eval(w.Cond); VisitBlock(w.Body); return; }
+            if (w != null) { GuardCondition(w.Cond); Eval(w.Cond); VisitBlock(w.Body, w.Cond); return; }
             RepeatStat r = s as RepeatStat;
             if (r != null) { VisitBlock(r.Body); GuardCondition(r.Cond); Eval(r.Cond); return; }
             IfStat i2 = s as IfStat;
             if (i2 != null)
             {
-                bool aiTest = i2.Conds.Any(c => Mentions(c, "ai_bridge"));
+                HashSet<string> saved = activeGuards;
+                activeGuards = new HashSet<string>(saved);
                 for (int k = 0; k < i2.Conds.Count; k++)
                 {
                     GuardCondition(i2.Conds[k]);
                     Eval(i2.Conds[k]);
-                    if (aiTest) aiGuard++;
-                    VisitBlock(i2.Blocks[k]);
-                    if (aiTest) aiGuard--;
+                    VisitBlock(i2.Blocks[k], i2.Conds[k]);
+                    Assume(i2.Conds[k], false);
                 }
-                if (aiTest) aiGuard++;
                 VisitBlock(i2.Else);
-                if (aiTest) aiGuard--;
+                activeGuards = saved;
                 return;
             }
             NumForStat nf = s as NumForStat;
@@ -361,10 +390,11 @@ namespace LuaTool
             {
                 NameExpr global = fs.Target as NameExpr;
                 if (global != null && global.Local == null) GlobalDefs.Add(global.Name);
+                if (global != null && global.Local != null) reassigned.Add(global.Local);
                 IndexExpr ix = fs.Target as IndexExpr;
                 if (ix != null) Eval(ix.Obj);
-                if (IsGetWrapper(fs.Func)) Assign(fs.Target, new TypeInfo { Kind = Kind.LocGet });
-                VisitBlock(fs.Func.Body);
+                Assign(fs.Target, IsGetWrapper(fs.Func) ? new TypeInfo { Kind = Kind.LocGet } : TypeInfo.None);
+                VisitFunction(fs.Func);
                 return;
             }
             LocalFunctionStat lf = s as LocalFunctionStat;
@@ -372,7 +402,7 @@ namespace LuaTool
             {
                 Declare(lf.Var.Name, lf.Line);
                 if (IsGetWrapper(lf.Func)) locals[lf.Var] = new TypeInfo { Kind = Kind.LocGet };
-                VisitBlock(lf.Func.Body);
+                VisitFunction(lf.Func);
                 return;
             }
             ReturnStat ret = s as ReturnStat;
@@ -391,48 +421,138 @@ namespace LuaTool
             return t;
         }
 
+        void RecordSource(string path, Expr value)
+        {
+            if (path == null || path[0] != 'L' || value is NilExpr) return;
+            if (sources.ContainsKey(path)) { sources[path] = null; return; }
+            sources[path] = value;
+            TableExpr table = value as TableExpr;
+            if (table == null) return;
+            foreach (var field in table.Fields)
+                if (field.Name != null) RecordSource(path + "." + field.Name, field.Value);
+        }
+
+        string ResolveModule(string path)
+        {
+            var visited = new HashSet<string>();
+            while (path != null && path[0] == 'L')
+            {
+                string key = path;
+                Expr source;
+                while (!sources.TryGetValue(key, out source))
+                {
+                    int dot = key.LastIndexOf('.');
+                    if (dot < 0) return null;
+                    key = key.Substring(0, dot);
+                }
+                if (source == null || !visited.Add(key)) return null;
+                string suffix = path.Substring(key.Length);
+                TypeInfo type;
+                if (cache.TryGetValue(source, out type) && type.Kind == Kind.ApiModule)
+                    return type.Module + suffix;
+                var condition = Unparen(source) as BinaryExpr;
+                if (condition != null && condition.Op == "and") source = condition.Right;
+                string origin = PathKey(source);
+                if (origin == null) return null;
+                path = origin + suffix;
+            }
+            return null;
+        }
+
+        static bool InDatabase(Expr expr)
+        {
+            Expr current = Unparen(expr);
+            while (current is IndexExpr) current = Unparen(((IndexExpr)current).Obj);
+            var name = current as NameExpr;
+            return name != null && name.Local == null && name.Name == "db";
+        }
+
+        void CheckStorage(AssignStat assignment)
+        {
+            for (int i = 0; i < assignment.Targets.Count; i++)
+            {
+                Expr target = assignment.Targets[i];
+                if (!InDatabase(target)) continue;
+                if (target is NameExpr)
+                {
+                    AddApi(target, "do not replace the global db store, assign a script-specific key instead", null);
+                    continue;
+                }
+                var key = Unparen(((IndexExpr)target).Key);
+                if (key is BoolExpr || key is TableExpr || key is FunctionExpr || key is NilExpr)
+                    AddApi(key, "db keys must be strings or numbers", null);
+                if (i < assignment.Values.Count && Unparen(assignment.Values[i]) is FunctionExpr)
+                    AddApi(assignment.Values[i], "db cannot persist functions, store only the data they need", null);
+            }
+        }
+
         void AddApi(Node n, string text, string key)
         {
             if (InLocalizer(n)) return;
+            if (key != null)
+            {
+                if (guardTests.Contains(n as Expr) || activeGuards.Contains(key)) Guarded.Add(key);
+                else key = null;
+            }
             ApiFindings.Add(new Finding { Line = n.Line, Text = text, Key = key });
         }
 
-        void Guard(Expr e)
+        void Guard(Expr e, bool? truth)
         {
+            e = Unparen(e);
+            if (!truth.HasValue) { guardTests.Add(e); return; }
+            if (!truth.Value) return;
             NameExpr name = e as NameExpr;
-            if (name != null && name.Local == null) { Guarded.Add(name.Name); return; }
+            if (name != null && name.Local == null) { activeGuards.Add(name.Name); return; }
             IndexExpr ix = e as IndexExpr;
             if (ix == null) return;
-            NameExpr root = ix.Obj as NameExpr;
+            NameExpr root = Unparen(ix.Obj) as NameExpr;
             StringExpr key = ix.Key as StringExpr;
-            if (root != null && root.Local == null && key != null) Guarded.Add(root.Name + "." + key.Value);
+            if (root == null || key == null) return;
+            if (root.Local == null) activeGuards.Add(root.Name + "." + key.Value);
+            else
+            {
+                TypeInfo module;
+                if (locals.TryGetValue(root.Local, out module) && module.Kind == Kind.ApiModule)
+                    activeGuards.Add(module.Module + "." + key.Value);
+            }
         }
 
         void GuardCondition(Expr cond)
         {
+            Assume(cond, null);
+        }
+
+        void Assume(Expr cond, bool? truth)
+        {
             if (cond == null) return;
-            Guard(cond);
-            BinaryExpr b = cond as BinaryExpr;
-            if (b != null && (b.Op == "and" || b.Op == "or"))
-            {
-                GuardCondition(b.Left);
-                GuardCondition(b.Right);
-            }
-            if (b != null && (b.Op == "==" || b.Op == "~=") && (b.Left is NilExpr || b.Right is NilExpr))
-            {
-                Guard(b.Left);
-                Guard(b.Right);
-            }
-            if (b != null && (b.Op == "==" || b.Op == "~="))
-            {
-                CallExpr tc = (b.Left as CallExpr) ?? (b.Right as CallExpr);
-                NameExpr tf = tc != null ? tc.Func as NameExpr : null;
-                if (tf != null && tf.Local == null && tf.Name == "type" && tc.Args.Count == 1) Guard(tc.Args[0]);
-            }
+            cond = Unparen(cond);
             UnaryExpr u = cond as UnaryExpr;
-            if (u != null && u.Op == "not") GuardCondition(u.Operand);
-            ParenExpr p = cond as ParenExpr;
-            if (p != null) GuardCondition(p.Inner);
+            if (u != null && u.Op == "not") { Assume(u.Operand, !truth); return; }
+            BinaryExpr b = cond as BinaryExpr;
+            if (b == null) { Guard(cond, truth); return; }
+            if (b.Op == "and" || b.Op == "or")
+            {
+                if (!truth.HasValue || truth.Value == (b.Op == "and"))
+                {
+                    Assume(b.Left, truth);
+                    Assume(b.Right, truth);
+                }
+                return;
+            }
+            if (b.Op != "==" && b.Op != "~=") return;
+            Expr left = Unparen(b.Left);
+            Expr right = Unparen(b.Right);
+            if (left is NilExpr || right is NilExpr)
+            {
+                Guard(left is NilExpr ? right : left, b.Op == "~=" ? truth : !truth);
+                return;
+            }
+            CallExpr tc = left as CallExpr ?? right as CallExpr;
+            StringExpr tag = left as StringExpr ?? right as StringExpr;
+            NameExpr tf = tc != null ? tc.Func as NameExpr : null;
+            if (tf != null && tf.Local == null && tf.Name == "type" && tc.Args.Count == 1 && tag != null)
+                Guard(tc.Args[0], (b.Op == "==") != (tag.Value == "nil") ? truth : !truth);
         }
 
         public TypeInfo Eval(Expr e)
@@ -453,7 +573,7 @@ namespace LuaTool
                 if (!InLocalizer(str))
                 {
                     Strings.Add(str);
-                    if (str.Value.IndexOf('—') >= 0 && !DashLines.Contains(str.Line)) DashLines.Add(str.Line);
+                    if ((str.Value.IndexOf('\u2014') >= 0 || str.Value.IndexOf('\u2013') >= 0) && !DashLines.Contains(str.Line)) DashLines.Add(str.Line);
                 }
                 return TypeInfo.None;
             }
@@ -465,7 +585,11 @@ namespace LuaTool
                     TypeInfo lt;
                     return locals.TryGetValue(n.Local, out lt) ? lt : TypeInfo.None;
                 }
-                if (!InLocalizer(n) && !GlobalReads.ContainsKey(n.Name)) { GlobalReads[n.Name] = n.Line; GlobalReadPos[n.Name] = n.Start; }
+                if (!InLocalizer(n) && !GlobalReads.ContainsKey(n.Name) && !guardTests.Contains(n) && !activeGuards.Contains(n.Name))
+                {
+                    GlobalReads[n.Name] = n.Line;
+                    GlobalReadPos[n.Name] = n.Start;
+                }
                 switch (n.Name)
                 {
                     case "Menu": return new TypeInfo { Kind = Kind.MenuLib, Wrapped = false, GlobalRef = true, RefPos = n.Start };
@@ -475,6 +599,9 @@ namespace LuaTool
                         if (!InLocalizer(n) && !UsesAiBridge) { UsesAiBridge = true; AiBridgeLine = n.Line; }
                         return TypeInfo.None;
                 }
+                if (n.Name == "Config" || api.Extended.Roots.Contains(n.Name) ||
+                    (n.Name != "db" && n.Name != "table" && api.Globals.Contains(n.Name) && api.Modules.ContainsKey(n.Name)))
+                    return new TypeInfo { Kind = Kind.ApiModule, Module = n.Name };
                 TypeInfo gt;
                 return fields.TryGetValue("G" + n.Name, out gt) ? gt : TypeInfo.None;
             }
@@ -490,12 +617,15 @@ namespace LuaTool
             if (b != null)
             {
                 if (b.Op == "and" || b.Op == "or" || b.Op == "==" || b.Op == "~=") GuardCondition(b);
-                if (b.Op == ".." && b.Left is StringExpr && !InLocalizer(b)) Concats.Add(b);
                 TypeInfo lt = Eval(b.Left);
-                bool aiTest = (b.Op == "and" || b.Op == "or") && Mentions(b.Left, "ai_bridge");
-                if (aiTest) aiGuard++;
+                HashSet<string> saved = activeGuards;
+                if (b.Op == "and" || b.Op == "or")
+                {
+                    activeGuards = new HashSet<string>(saved);
+                    Assume(b.Left, b.Op == "and");
+                }
                 TypeInfo rt = Eval(b.Right);
-                if (aiTest) aiGuard--;
+                activeGuards = saved;
                 if (b.Op == "and") return rt;
                 if (b.Op == "or") return rt.Kind != Kind.None ? rt : lt;
                 return TypeInfo.None;
@@ -525,7 +655,7 @@ namespace LuaTool
                 string savedBase = pendingBase;
                 pendingExpr = null;
                 pendingBase = null;
-                VisitBlock(fn.Body);
+                VisitFunction(fn);
                 pendingExpr = savedExpr;
                 pendingBase = savedBase;
                 return wrapper ? new TypeInfo { Kind = Kind.LocGet } : TypeInfo.None;
@@ -552,7 +682,7 @@ namespace LuaTool
         TypeInfo EvalIndex(IndexExpr ix)
         {
             NameExpr bridge = ix.Obj as NameExpr;
-            if (bridge != null && bridge.Local == null && bridge.Name == "ai_bridge" && aiGuard == 0 && AiBridgeUnguardedLine == 0 && !InLocalizer(ix))
+            if (bridge != null && bridge.Local == null && bridge.Name == "ai_bridge" && !activeGuards.Contains("ai_bridge") && AiBridgeUnguardedLine == 0 && !InLocalizer(ix))
                 AiBridgeUnguardedLine = ix.Line;
             TypeInfo obj = Eval(ix.Obj);
             StringExpr key = ix.Key as StringExpr;
@@ -597,11 +727,20 @@ namespace LuaTool
                         return fn;
                     }
             }
-            NameExpr root = ix.Obj as NameExpr;
-            if (root != null && root.Local == null && api.Modules.ContainsKey(root.Name) && root.Name != "table" && root.Name != "Menu")
+            if (obj.Kind == Kind.ApiModule)
             {
-                if (root.Name == "Render" && k == "PolyLine" && !InLocalizer(ix)) UsesPolyLine = true;
-                if (CheckModuleFunction(ix, root.Name, k)) return new TypeInfo { Kind = Kind.ApiFn, Module = root.Name, Name = k };
+                if (obj.Module == "Config" && (k.StartsWith("Read", StringComparison.Ordinal) || k.StartsWith("Write", StringComparison.Ordinal)))
+                {
+                    AddApi(ix, "Config." + k + " is legacy, use the global db store for script data (references/api/db.md)", null);
+                    return TypeInfo.None;
+                }
+                if (obj.Module == "Render" && k == "PolyLine" && !InLocalizer(ix)) UsesPolyLine = true;
+                string member = obj.Module + "." + k;
+                if (api.Extended.Types.Contains(member)) return new TypeInfo { Kind = Kind.ApiModule, Module = member };
+                if (api.Signatures(obj.Module, k) != null)
+                    return new TypeInfo { Kind = Kind.ApiFn, Module = obj.Module, Name = k };
+                if (!api.Extended.Types.Contains(obj.Module) && !ExtendedApi.IsLibrary(obj.Module))
+                    CheckModuleFunction(ix, obj.Module, k);
                 return TypeInfo.None;
             }
             string path = PathKey(ix);
@@ -610,15 +749,19 @@ namespace LuaTool
             return TypeInfo.None;
         }
 
-        bool CheckModuleFunction(Node n, string module, string fn)
+        void CheckModuleFunction(Node n, string module, string fn)
         {
-            if (!api.Loaded) return false;
+            if (!api.Loaded) return;
             Dictionary<string, List<Signature>> funcs;
-            if (!api.Modules.TryGetValue(module, out funcs)) return false;
-            if (funcs.ContainsKey(fn)) return true;
-            string s = Api.Suggest(fn, funcs.Keys);
-            AddApi(n, module + "." + fn + " is not in the Umbrella API" + (s != null ? " (did you mean " + module + "." + s + "?)" : ""), module + "." + fn);
-            return false;
+            if (!api.Modules.TryGetValue(module, out funcs) || funcs.ContainsKey(fn)) return;
+            string close = Api.Suggest(fn, funcs.Keys);
+            string hint = "";
+            if (!string.IsNullOrEmpty(close))
+            {
+                string separator = funcs[close][0].Receiver ? ":" : ".";
+                hint = " (did you mean " + module + separator + close + "?)";
+            }
+            AddApi(n, module + "." + fn + " is not in the local API reference" + hint, module + "." + fn);
         }
 
         static bool OpenEnded(List<Expr> args)
@@ -628,7 +771,23 @@ namespace LuaTool
             return last is CallExpr || last is MethodCallExpr || last is VarargExpr;
         }
 
-        void AddUsage(string kind, Expr arg, string baseName, TypeInfo receiver, int index)
+        static string MenuChild(string path, Expr arg)
+        {
+            StringExpr name = Unparen(arg) as StringExpr;
+            if (path == null || name == null) return null;
+            return path.Length == 0 ? name.Value : path + " > " + name.Value;
+        }
+
+        static TypeInfo MenuResult(TypeInfo parent, Kind kind, string path, string menuClass)
+        {
+            TypeInfo child = parent.With(kind);
+            if (parent.Kind == Kind.None) child.WrapUnknown = true;
+            child.MenuPath = path;
+            child.MenuClass = menuClass;
+            return child;
+        }
+
+        void AddUsage(string kind, Expr arg, string baseName, TypeInfo receiver, int index, string path = null, string widget = null)
         {
             if (arg == null) return;
             Usages.Add(new Usage
@@ -640,16 +799,30 @@ namespace LuaTool
                 Wrapped = receiver != null && receiver.Wrapped,
                 WrappedKnown = receiver != null && receiver.Kind != Kind.None && !receiver.WrapUnknown,
                 ArgIndex = index,
-                Call = usageCall
+                AtLoad = functionDepth == 0,
+                Call = usageCall,
+                MenuPath = path == null ? null : path + " [" + widget + "]"
             });
         }
 
         TypeInfo EvalCall(CallExpr call)
         {
+            var member = call.Func as IndexExpr;
+            if (member != null && member.Key is StringExpr && ((StringExpr)member.Key).Value == "to_table" &&
+                InDatabase(member.Obj) && call.Args.Count == 0)
+                AddApi(call, "use :to_table() to pass the db branch as self", null);
             NameExpr callee = call.Func as NameExpr;
-            if (callee != null && callee.Local == null && !InLocalizer(callee) && !GlobalCalls.ContainsKey(callee.Name))
+            if (callee != null && callee.Local == null && !InLocalizer(callee) && !activeGuards.Contains(callee.Name) && !GlobalCalls.ContainsKey(callee.Name))
                 GlobalCalls[callee.Name] = callee.Line;
             TypeInfo f = Eval(call.Func);
+            if (f.Kind == Kind.None && member != null && member.Key is StringExpr)
+            {
+                TypeInfo owner = Eval(member.Obj);
+                string name = ((StringExpr)member.Key).Value;
+                if (owner.Kind == Kind.ApiModule && api.Extended.Types.Contains(owner.Module) &&
+                    !api.Extended.Fields.Contains(owner.Module + "." + name))
+                    CheckModuleFunction(member, owner.Module, name);
+            }
             foreach (Expr a in call.Args) Eval(a);
             string target = call == pendingExpr ? pendingBase : null;
             usageCall = call;
@@ -665,8 +838,7 @@ namespace LuaTool
                     return new TypeInfo { Kind = Kind.Loc };
                 case Kind.LocWrapLib:
                     {
-                        NameExpr arg = call.Args.Count > 0 ? call.Args[0] as NameExpr : null;
-                        if (arg != null && arg.Name == "Menu" && arg.Local == null)
+                        if (call.Args.Count > 0 && Eval(call.Args[0]).Kind == Kind.MenuLib)
                         {
                             HasWrapLibrary = true;
                             return new TypeInfo { Kind = Kind.MenuLib, Wrapped = true };
@@ -700,62 +872,163 @@ namespace LuaTool
                         int count = call.Args.Count;
                         if (!InLocalizer(call) && count > 0 && call.Args.Take(Math.Min(count, 4)).All(x => x is StringExpr))
                             MenuPlaces.Add(new KeyValuePair<int, string>(call.Line, string.Join(" > ", call.Args.Take(Math.Min(count, 4)).Select(x => ((StringExpr)x).Value).ToArray())));
+                        string path = "";
                         for (int i = 0; i < count; i++)
                         {
-                            if (i == 4) AddUsage("name", call.Args[i], target != null ? GroupBase(target) : null, f.With(Kind.Tab3), i);
-                            else AddUsage("tab", call.Args[i], null, f.With(Kind.MenuLib), i);
+                            path = MenuChild(path, call.Args[i]);
+                            if (i == 4) AddUsage("name", call.Args[i], target != null ? GroupBase(target) : null, f.With(Kind.Tab3), i, path, "Group");
+                            else AddUsage("tab", call.Args[i], null, f.With(Kind.MenuLib), i, path, "Tab");
                         }
                         if (OpenEnded(call.Args)) return f.With(Kind.UnknownMenu);
-                        if (count == 3) return f.With(Kind.Tab2);
-                        if (count == 4) return f.With(Kind.Tab3);
-                        if (count == 5) return f.With(Kind.Group);
+                        if (count == 3) return MenuResult(f, Kind.Tab2, path, "CSecondTab");
+                        if (count == 4) return MenuResult(f, Kind.Tab3, path, "CThirdTab");
+                        if (count == 5) return MenuResult(f, Kind.Group, path, "CMenuGroup");
                         return f.With(Kind.UnknownMenu);
                     }
                     if (f.Name == "Find")
                     {
                         if (!f.Wrapped && !InLocalizer(call)) RawMenuCalls.Add(call);
+                        string path = "";
                         foreach (Expr a in call.Args)
                         {
+                            path = MenuChild(path, a);
                             StringExpr s = a as StringExpr;
                             if (s != null) FindArgs.Add(s);
                         }
-                        return f.With(Kind.Found);
+                        return MenuResult(f, Kind.Found, path, null);
                     }
                     return TypeInfo.None;
+                case Kind.ApiModule:
+                    if (api.Signatures(f.Module, "") != null) return CheckCall(call, f.Module, "", call.Args, false);
+                    if (api.Signatures(f.Module, "__call") != null) return CheckCall(call, f.Module, "__call", call.Args, true);
+                    return TypeInfo.None;
                 case Kind.ApiFn:
-                    CheckArgCount(call, f.Module, f.Name, call.Args);
                     if (call.Args.Count >= 2 && call.Args[1] is StringExpr && !InLocalizer(call))
                     {
                         string gameKind = null;
                         if (f.Module == "NPC" && (f.Name == "GetItem" || f.Name == "HasItem")) gameKind = "item";
                         else if (f.Module == "NPC" && (f.Name == "GetAbility" || f.Name == "HasAbility")) gameKind = "ability";
                         else if (f.Module == "Ability" && f.Name == "GetLevelSpecialValueFor") gameKind = "special";
-                        if (gameKind != null) GameNames.Add(new KeyValuePair<string, StringExpr>(gameKind, (StringExpr)call.Args[1]));
+                        StringExpr literal = (StringExpr)call.Args[1];
+                        if (gameKind != null) GameNames.Add(new KeyValuePair<string, StringExpr>(gameKind, literal));
+                        if (f.Module == "NPC" && (f.Name == "GetAbility" || f.Name == "GetItem")) abilityCalls[call] = literal.Value;
+                        if (gameKind == "special") specialArgs[literal] = call.Args[0];
                     }
-                    return TypeInfo.None;
+                    return CheckCall(call, f.Module, f.Name, call.Args, false);
             }
             return TypeInfo.None;
         }
 
-        void CheckArgCount(Node n, string module, string fn, List<Expr> args)
+        TypeInfo CheckCall(Node n, string module, string fn, List<Expr> args, bool colon)
         {
-            List<Signature> sigs;
-            Dictionary<string, List<Signature>> funcs;
-            if (!api.Modules.TryGetValue(module, out funcs) || !funcs.TryGetValue(fn, out sigs)) return;
+            List<Signature> sigs = api.Signatures(module, fn);
+            if (sigs == null) return TypeInfo.None;
+            Signature first = sigs[0];
+            string name = fn.Length == 0 ? module : module + (first.Receiver ? ":" : ".") + fn;
+            if (first.Source != null && !InLocalizer(n))
+            {
+                ExtendedCalls.Add(name);
+                if (first.Replacement != null)
+                    AddApi(n, name + " is deprecated, use " + first.Replacement + " (" + first.Source + ")", null);
+            }
+            if (colon && !first.Receiver)
+                AddApi(n, module + ":" + fn + " passes the module as an extra argument, use " + name + "(...)", null);
+            else if (!colon && first.Receiver && MissingReceiver(module, first, args))
+                AddApi(n, module + "." + fn + " needs self, use " + name + "(...) or pass the receiver explicitly", null);
+            else
+                CheckArgCount(n, name, sigs, args, first.Receiver && !colon ? 1 : 0);
+            if (first.ResultType != null && api.Extended.Types.Contains(first.ResultType))
+                return new TypeInfo { Kind = Kind.ApiModule, Module = first.ResultType };
+            return TypeInfo.None;
+        }
+
+        bool MissingReceiver(string module, Signature sig, List<Expr> args)
+        {
+            if (args.Count == 0) return true;
+            Expr receiver = Unparen(args[0]);
+            TypeInfo type = Eval(receiver);
+            if (type.Kind == Kind.ApiModule) return type.Module != module;
+            return receiver is NilExpr || receiver is BoolExpr || receiver is NumberExpr || receiver is StringExpr ||
+                receiver is FunctionExpr || (!OpenEnded(args) && args.Count <= sig.Min);
+        }
+
+        int ResultCount(Expr expr)
+        {
+            List<Signature> signatures = null;
+            var call = expr as CallExpr;
+            var method = expr as MethodCallExpr;
+            if (call != null)
+            {
+                TypeInfo fn = Eval(call.Func);
+                if (fn.Kind == Kind.ApiFn) signatures = api.Signatures(fn.Module, fn.Name);
+            }
+            if (method != null)
+            {
+                TypeInfo owner = Eval(method.Obj);
+                if (owner.Kind == Kind.ApiModule) signatures = api.Signatures(owner.Module, method.Method);
+            }
+            if (signatures == null || signatures.Any(s => s.Results != signatures[0].Results)) return -1;
+            return signatures[0].Results;
+        }
+
+        void CheckArgCount(Node n, string name, List<Signature> sigs, List<Expr> args, int offset)
+        {
             int count = args.Count;
             bool open = OpenEnded(args);
+            if (open)
+            {
+                int results = ResultCount(args[count - 1]);
+                if (results >= 0)
+                {
+                    count += results - 1;
+                    open = false;
+                }
+            }
+            count -= offset;
             foreach (Signature s in sigs)
             {
                 if (open ? count - 1 <= s.Max : (count >= s.Min && count <= s.Max)) return;
             }
             Signature first = sigs[0];
             string range = first.Min == first.Max ? first.Min.ToString() : first.Max == int.MaxValue ? first.Min + " or more" : first.Min + " to " + first.Max;
-            AddApi(n, module + "." + fn + " takes " + range + " arguments, got " + count + ": " + first.Text, null);
+            AddApi(n, name + " takes " + range + " arguments, got " + count + ": " + first.Text +
+                (first.Source == null ? "" : " (" + first.Source + ")"), null);
         }
 
         static string GroupBase(string target)
         {
             return target.ToLowerInvariant().Contains("group") ? target : "group_" + target;
+        }
+
+        static string WidgetClass(string constructor)
+        {
+            switch (constructor)
+            {
+                case "Input": case "Combo": case "MultiCombo": return "CMenu" + constructor + "Box";
+                case "Slider": return "CMenuSliderInt";
+                default: return "CMenu" + constructor;
+            }
+        }
+
+        void ComboItems(MethodCallExpr mc, int index, string baseName, TypeInfo obj)
+        {
+            if (mc.Args.Count <= index) return;
+            TableExpr items = Unparen(mc.Args[index]) as TableExpr;
+            if (items == null) return;
+            foreach (TableField f in items.Fields)
+                if (f.Key == null && f.Name == null) AddUsage("item", f.Value, baseName + "s", obj, index);
+        }
+
+        void CheckMenuMethod(MethodCallExpr mc, TypeInfo obj)
+        {
+            if (!obj.IsMenuObject || !api.Loaded || api.MenuMethods.Count == 0) return;
+            HashSet<string> methods = api.MenuMethods;
+            HashSet<string> typed;
+            if (obj.MenuClass != null && api.MethodsByType.TryGetValue(obj.MenuClass, out typed)) methods = typed;
+            if (methods.Contains(mc.Method)) return;
+            string s = Api.Suggest(mc.Method, methods);
+            string msg = methods == api.MenuMethods ? " is not a menu method" : " is not a method of " + obj.MenuClass;
+            AddApi(mc, ":" + mc.Method + msg + (s != null ? " (did you mean :" + s + "?)" : ""), null);
         }
 
         TypeInfo EvalMethod(MethodCallExpr mc)
@@ -766,6 +1039,19 @@ namespace LuaTool
             string recv = LastName(mc.Obj);
             string m = mc.Method;
             usageCall = mc;
+            if (obj.Kind == Kind.ApiModule || obj.Kind == Kind.MenuLib)
+            {
+                string module = obj.Kind == Kind.MenuLib ? "Menu" : obj.Module;
+                if (api.Signatures(module, m) != null) return CheckCall(mc, module, m, mc.Args, true);
+                if (ExtendedApi.IsLibrary(module)) return TypeInfo.None;
+                if (api.Extended.Types.Contains(module))
+                {
+                    if (!api.Extended.Fields.Contains(module + "." + m)) CheckModuleFunction(mc, module, m);
+                    return TypeInfo.None;
+                }
+                AddApi(mc, module + ":" + m + " passes the module as an extra argument, use " + module + "." + m + "(...)", null);
+                return TypeInfo.None;
+            }
             string objPath = PathKey(mc.Obj);
             TypeInfo methodType;
             if (objPath != null && fields.TryGetValue(objPath + "." + m, out methodType) && methodType.Kind == Kind.LocGet)
@@ -774,45 +1060,42 @@ namespace LuaTool
                 return TypeInfo.None;
             }
             bool menuish = obj.IsMenuObject || (obj.Kind == Kind.None && (Constructors.Contains(m) || m == "Gear" || m == "ToolTip"));
-            if (!menuish) return TypeInfo.None;
+            if (!menuish)
+            {
+                if (functionDepth > 0 && obj.Kind == Kind.None && objPath != null) deferredMethods.Add(mc);
+                return TypeInfo.None;
+            }
             Expr arg0 = mc.Args.Count > 0 ? mc.Args[0] : null;
+            CheckMenuMethod(mc, obj);
+            string path = MenuChild(obj.MenuPath, arg0);
+            if (m == "Find") return MenuResult(obj, Kind.Found, path, null);
             if (m == "Create")
             {
                 if (obj.Kind == Kind.Tab2)
                 {
-                    AddUsage("tab", arg0, null, obj, 0);
-                    return obj.With(Kind.Tab3);
+                    AddUsage("tab", arg0, null, obj, 0, path, "Tab");
+                    return MenuResult(obj, Kind.Tab3, path, "CThirdTab");
                 }
                 if (obj.Kind == Kind.Tab3)
                 {
-                    AddUsage("name", arg0, target != null ? GroupBase(target) : null, obj, 0);
-                    return obj.With(Kind.Group);
+                    AddUsage("name", arg0, target != null ? GroupBase(target) : null, obj, 0, path, "Group");
+                    return MenuResult(obj, Kind.Group, path, "CMenuGroup");
                 }
-                AddUsage("create", arg0, target, obj, 0);
-                return obj.With(Kind.UnknownMenu);
+                AddUsage("create", arg0, target, obj, 0, path, "Create");
+                return MenuResult(obj, Kind.UnknownMenu, path, null);
             }
             if (Constructors.Contains(m))
             {
-                AddUsage("name", arg0, target, obj, 0);
-                if (m == "Combo" && mc.Args.Count > 1)
-                {
-                    TableExpr items = mc.Args[1] as TableExpr;
-                    if (items != null)
-                    {
-                        string baseName = (target ?? (recv ?? "combo")) + "s";
-                        foreach (TableField f in items.Fields)
-                        {
-                            if (f.Key == null && f.Name == null) AddUsage("item", f.Value, baseName, obj, 1);
-                        }
-                    }
-                }
-                if (m == "ColorPicker" && obj.Kind == Kind.Widget) return obj.With(Kind.Attach);
-                return obj.Kind == Kind.None ? new TypeInfo { Kind = Kind.Widget, WrapUnknown = true } : obj.With(Kind.Widget);
+                AddUsage("name", arg0, target, obj, 0, path, m);
+                if (m == "Combo") ComboItems(mc, 1, target ?? recv ?? "combo", obj);
+                if (m == "ColorPicker" && obj.Kind == Kind.Widget) return MenuResult(obj, Kind.Attach, path, "CMenuColorPickerAttachment");
+                return MenuResult(obj, Kind.Widget, path, WidgetClass(m));
             }
+            if (m == "Update" && obj.MenuClass == "CMenuComboBox") ComboItems(mc, 0, recv ?? "combo", obj);
             if (m == "Gear")
             {
-                AddUsage("name", arg0, "gear_" + (recv ?? "item"), obj, 0);
-                return obj.Kind == Kind.None ? new TypeInfo { Kind = Kind.Gear, WrapUnknown = true } : obj.With(Kind.Gear);
+                AddUsage("name", arg0, "gear_" + (recv ?? "item"), obj, 0, path, "Gear");
+                return MenuResult(obj, Kind.Gear, path, "CMenuGearAttachment");
             }
             if (m == "ToolTip")
             {
@@ -823,11 +1106,6 @@ namespace LuaTool
             {
                 AddUsage("bindname", arg0, (recv ?? "key") + "_bind_name", obj, 0);
                 return TypeInfo.None;
-            }
-            if (obj.IsMenuObject && api.Loaded && api.MenuMethods.Count > 0 && !api.MenuMethods.Contains(m) && !InLocalizer(mc))
-            {
-                string s = Api.Suggest(m, api.MenuMethods);
-                AddApi(mc, ":" + m + " is not a menu method" + (s != null ? " (did you mean :" + s + "?)" : ""), null);
             }
             return TypeInfo.None;
         }
@@ -865,11 +1143,11 @@ namespace LuaTool
             ReturnStat ret = root.Stats[root.Stats.Count - 1] as ReturnStat;
             if (ret == null || ret.Values.Count == 0) return;
             List<KeyValuePair<string, Node>> names = new List<KeyValuePair<string, Node>>();
-            NameExpr rn = ret.Values[0] as NameExpr;
-            TableExpr rt = ret.Values[0] as TableExpr;
+            NameExpr rn = Unparen(ret.Values[0]) as NameExpr;
+            TableExpr rt = Unparen(ret.Values[0]) as TableExpr;
             if (rt != null)
             {
-                foreach (TableField f in rt.Fields) if (f.Name != null) names.Add(new KeyValuePair<string, Node>(f.Name, f.Value));
+                CollectCallbackFields(rt, names);
             }
             else if (rn != null && rn.Local != null)
             {
@@ -884,11 +1162,30 @@ namespace LuaTool
             }
         }
 
+        static void CollectCallbackFields(Expr value, List<KeyValuePair<string, Node>> names)
+        {
+            TableExpr table = Unparen(value) as TableExpr;
+            if (table == null) return;
+            foreach (TableField f in table.Fields)
+            {
+                StringExpr key = f.Key as StringExpr;
+                string name = f.Name ?? (key != null ? key.Value : null);
+                if (name != null) names.Add(new KeyValuePair<string, Node>(name, f.Key ?? f.Value));
+            }
+        }
+
         void CollectCallbackNames(Block b, LocalVar table, List<KeyValuePair<string, Node>> names)
         {
             if (b == null) return;
             foreach (Stat s in b.Stats)
             {
+                LocalStat local = s as LocalStat;
+                if (local != null)
+                {
+                    int slot = local.Vars.IndexOf(table);
+                    if (slot >= 0 && slot < local.Values.Count) CollectCallbackFields(local.Values[slot], names);
+                    continue;
+                }
                 FunctionStat fs = s as FunctionStat;
                 if (fs != null)
                 {
@@ -900,8 +1197,10 @@ namespace LuaTool
                 AssignStat a = s as AssignStat;
                 if (a != null)
                 {
-                    foreach (Expr t in a.Targets)
+                    for (int i = 0; i < a.Targets.Count; i++)
                     {
+                        Expr t = a.Targets[i];
+                        if (t is NameExpr && ((NameExpr)t).Local == table && i < a.Values.Count) CollectCallbackFields(a.Values[i], names);
                         IndexExpr ix = t as IndexExpr;
                         if (ix != null && ix.Obj is NameExpr && ((NameExpr)ix.Obj).Local == table && ix.Key is StringExpr)
                             names.Add(new KeyValuePair<string, Node>(((StringExpr)ix.Key).Value, a));
@@ -910,6 +1209,12 @@ namespace LuaTool
                 }
                 DoStat d = s as DoStat;
                 if (d != null) CollectCallbackNames(d.Body, table, names);
+                IfStat branch = s as IfStat;
+                if (branch != null)
+                {
+                    foreach (Block body in branch.Blocks) CollectCallbackNames(body, table, names);
+                    CollectCallbackNames(branch.Else, table, names);
+                }
             }
         }
     }

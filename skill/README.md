@@ -1,11 +1,84 @@
 # umbrella-lua
 
-Скилл для Claude Code и Codex: пишет и правит Lua-скрипты Umbrella (Dota 2) по общим правилам. Каждый скрипт выходит с меню по одному эталону и со встроенной локализацией en/ru.
+Скилл для Codex и Claude Code. Помогает создавать и отлаживать Lua-скрипты Umbrella для Dota 2. В комплекте есть шаблон с русским и английским меню, справочник API и утилита для проверки кода.
 
-Версия **1.0.4**
+Версия исходников **2.1.1**
+
+## Установка
+
+Для версии из ветки `main` сначала [собери утилиту](#сборка-из-исходников). Для [готового релиза](#опубликованные-версии) распакуй архив нужной версии.
+
+Скопируй папку `umbrella-lua` целиком в каталог своего агента. Если скилл уже установлен в другом месте, обнови существующую копию. Два выпуска с одним именем могут дать разные инструкции.
+
+| Агент | Каталог | Как вызвать |
+| --- | --- | --- |
+| Codex | `%USERPROFILE%\.agents\skills\` | `$umbrella-lua` |
+| Claude Code | `%USERPROFILE%\.claude\skills\` | `/umbrella-lua` |
+
+Перезапусти агента. Утилита рассчитана на Windows 10 или 11 с .NET Framework 4.x. Для работы со скиллом отдельно устанавливать Lua и Python не нужно.
+
+## Первый запуск
+
+Попроси агента найти Umbrella и показать путь к `scripts`. Имя папки в `%APPDATA%` может меняться. Утилита узнаёт установку по папкам и игровым данным. Если найдётся несколько копий, укажи нужную через `--root`.
+
+В PowerShell для стандартной установки Codex можно выполнить эти команды.
+
+```powershell
+$tool = Join-Path $env:USERPROFILE '.agents\skills\umbrella-lua\scripts\luatool.exe'
+$env:UMBRELLA_LUA_NO_UPDATE = '1'
+& $tool version
+& $tool locate
+& $tool doctor
+```
+
+Для поиска по API устанавливать игру не нужно. Например, `& $tool api search XHelpers.Timers:CreateTimer` покажет варианты вызова и положение каждого объявления в исходниках.
+
+## Как устроен скилл
+
+| Путь | Что там лежит |
+| --- | --- |
+| [SKILL.md](umbrella-lua/SKILL.md) | Краткая инструкция для агента. С неё начинается работа. |
+| [references/guides](umbrella-lua/references/guides/) | [Команды](umbrella-lua/references/guides/luatool.md), [колбэки](umbrella-lua/references/guides/runtime.md), [меню](umbrella-lua/references/guides/menu.md), [перевод](umbrella-lua/references/guides/localization.md), [оформление](umbrella-lua/references/guides/style.md) и [игровые данные](umbrella-lua/references/guides/game-data.md) |
+| [references/api](umbrella-lua/references/api/) | Основной Umbrella API v2, включая [виджеты](umbrella-lua/references/api/Menu.md) и [хранилище db](umbrella-lua/references/api/db.md) |
+| [references/extended](umbrella-lua/references/extended/README.md) | Дополнения из [kq7v/Umbrella-API](https://github.com/kq7v/Umbrella-API/tree/b768e793e7038574dce91313f58283147c3fa3c8). Пять разделов с сигнатурами и ссылками на исходники |
+| `scripts/luatool.exe` | Создание файлов, поиск, статическая проверка, перенос локализации и чтение журнала |
+
+Имена из основного API не дублируются в дополнениях. Для каждого вызова поиск показывает источник. Присутствие расширения в конкретной сборке проверяй в игре.
+
+## Как поставить задачу
+
+- «Проверь скрипт и покажи ошибки со строками. Пока ничего не меняй».
+- «Добавь таймер с переключателем на русском и английском. Сохрани положение панели между запусками».
+- «После смены языка сбрасывается выбор в Combo. Сравни путь пункта с прошлой версией».
+
+Шаблон использует qLocalization автора qfun (qfun_g9s). Бинды и выбор в меню запоминает Umbrella. Для собственных данных укажи `new FILE --storage team_clock` с постоянным ID. Команда `migrate` переносит локализацию. Значения из Config переносятся отдельно по [инструкции для db](umbrella-lua/references/api/db.md).
+
+## Проверка и обновления
+
+`check FILE --strict --explain` показывает строки с ошибками. При предупреждениях и пропущенных проверках он возвращает код 1. Перед изменением меню сохрани исходник для сравнения через `--against`.
+
+Проверка кода выполняется локально. Без `UMBRELLA_LUA_NO_UPDATE=1` команды `new`, `migrate` и текстовый `check` могут раз в сутки запросить список релизов GitHub, а `version` делает это при каждом вызове. Установленная версия автоматически не меняется.
+
+## Сборка из исходников
+
+Выполни команду в каталоге `skill`. Сборка создаст `umbrella-lua\scripts\luatool.exe` и запустит тесты во временной папке.
+
+```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File tools/build.ps1 -Strict
+```
+
+Готовые справочники уже входят в пакет. Для их сверки с локальной копией kq7v нужны Git и Python 3.9 или новее. Импортёр читает зафиксированную версию `HEAD`, не исполняет Lua и не обращается к сети. Укажи путь к нужной копии.
+
+```powershell
+python tools/import_api.py C:\path\to\Umbrella-API --check
+```
+
+Для обновления выполни ту же команду без `--check`. Проверь изменения сигнатур и совместимость с основной базой, обнови ссылку на версию источника и повтори строгую сборку.
+
+## Опубликованные версии
 
 <!-- releases:start -->
-Скачать: [umbrella-lua.zip](https://github.com/But3rflys/umbrella-work/releases/download/umbrella-lua-v1.0.4/umbrella-lua.zip) — `umbrella-lua-v1.0.4`, 2026-09-27
+[Скачать umbrella-lua.zip](https://github.com/But3rflys/umbrella-work/releases/download/umbrella-lua-v1.0.4/umbrella-lua.zip) (`umbrella-lua-v1.0.4`, 2026-09-27)
 
 | версия | дата | файл | загрузок |
 | --- | --- | --- | --- |
@@ -18,51 +91,6 @@
 [Все релизы](https://github.com/But3rflys/umbrella-work/releases?q=umbrella-lua&expanded=true)
 <!-- releases:end -->
 
-## Установка
+## English
 
-1. Скачай `umbrella-lua.zip` из последнего релиза и распакуй.
-2. Положи папку `umbrella-lua`:
-   - Claude Code: в `%USERPROFILE%\.claude\skills\`, явный вызов `/umbrella-lua`;
-   - Codex: в `%USERPROFILE%\.agents\skills\`, явный вызов `$umbrella-lua`.
-3. Перезапусти агента. Скилл включается сам, когда просишь написать или поправить скрипт Umbrella.
-
-Для обновления замени папку `umbrella-lua` целиком. Ничего доставлять не нужно: `luatool.exe` работает на .NET Framework 4, который встроен в Windows 10 и 11. Python и Lua не требуются.
-
-## Обновления
-
-Раз в день `luatool.exe` запрашивает у GitHub список релизов этого репозитория. Если вышла новая версия, он пишет строку `UPDATE:`, и агент передает ее тебе. Больше утилита никуда ничего не отправляет. Отключить проверку можно переменной окружения `UMBRELLA_LUA_NO_UPDATE=1`.
-
-## Состав
-
-- `SKILL.md`: порядок работы и правила.
-- `references/menu.md`, `localization.md`, `style.md`: эталон меню, локализация, стиль текста и отрисовки.
-- `references/game-data.md`: где лежат данные игры и как их читать.
-- `references/api/`: полный справочник Umbrella API v2 без разметки, по файлу на модуль. Его же использует проверка вызовов.
-- `scripts/luatool.exe`: разбор Lua 5.4 и все операции скилла.
-  - `new`: новый скрипт из шаблона.
-  - `migrate`: перевод чужого скрипта на правила.
-  - `check`: проверка синтаксиса, локализации, меню, вызовов API, необъявленных имен и имен способностей и предметов по данным игры.
-  - `check --against <старый файл>`: какие имена в меню пропали, у них сбросятся настройки и бинды.
-  - `check --log`: из `debug.log` ошибки скрипта, его собственные строки и ненайденные картинки.
-  - `data`: способности, предметы, герои и юниты из `%cheat_dir%/assets/data`.
-  - `version`: версия скилла.
-
-Внутри утилиты вшита библиотека qLocalization (автор qfun).
-
-## Исходники
-
-`src/luatool` — исходники `luatool.exe` на C# 5. Exe в релизе собирается из них на GitHub Actions. Собрать самому можно встроенным в Windows компилятором:
-
-```
-powershell -NoProfile -ExecutionPolicy Bypass -File tools/build.ps1
-```
-
----
-
-# umbrella-lua (English)
-
-A Claude Code and Codex skill that writes and fixes Lua scripts for Umbrella (Dota 2). Every script gets the same menu layout and built-in en/ru localization.
-
-Install: download `umbrella-lua.zip` from the latest release, unzip it and put the `umbrella-lua` folder into `%USERPROFILE%\.claude\skills\` (Claude Code) or `%USERPROFILE%\.agents\skills\` (Codex), then restart the agent. To update, replace the whole folder.
-
-Once a day `luatool.exe` asks GitHub for this repository's releases and prints an `UPDATE:` line when a newer version is out. It sends nothing else. Set `UMBRELLA_LUA_NO_UPDATE=1` to turn the check off.
+For a checkout of `main`, [build the tool](#сборка-из-исходников) first. For a published release, unpack the ZIP. Copy the `umbrella-lua` folder into your agent's skills directory and restart it. Use `luatool locate` to find Umbrella and `doctor` to check the installation. Use `api search` to look up a function offline. Extended entries depend on the target build. Run `check FILE --strict --explain` before and after changes. Keep persistent script data in a dedicated `db` subtree. Set `UMBRELLA_LUA_NO_UPDATE=1` to disable release checks.

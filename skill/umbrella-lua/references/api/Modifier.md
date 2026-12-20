@@ -111,9 +111,9 @@ Modifier.GetState(modifier: CModifier) -> number, number
   Returns the modifier state masks. See the example.
   modifier: modifier to get state of
 ```lua
-local m_nEnabledStateMask, m_nDisabledStateMask = Modifier.GetState(mod)
-local mod_is_hex = (m_nEnabledStateMask >> Enum.ModifierState.MODIFIER_STATE_HEXED & 1) > 0
-local mod_is_stun = (m_nEnabledStateMask >> Enum.ModifierState.MODIFIER_STATE_STUNNED & 1) > 0
+local enabled = Modifier.GetState(mod)
+local is_hexed = (enabled >> Enum.ModifierState.MODIFIER_STATE_HEXED & 1) > 0
+local is_stunned = (enabled >> Enum.ModifierState.MODIFIER_STATE_STUNNED & 1) > 0
 ```
 Modifier.IsDebuff(modifier: CModifier) -> boolean
   Returns true if the modifier is a debuff.

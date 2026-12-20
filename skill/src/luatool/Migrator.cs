@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.IO;
 using System.Linq;
 using System.Text;
 using System.Text.RegularExpressions;
@@ -15,13 +16,26 @@ namespace LuaTool
             public string Text;
         }
 
-        public static int Run(string path, string prefixArg, string apiDir)
+        public static int Run(string path, string prefixArg, string apiDir, bool dryRun, bool backup)
+        {
+            try
+            {
+                return Migrate(path, prefixArg, apiDir, dryRun, backup);
+            }
+            catch (InvalidDataException ex)
+            {
+                Console.WriteLine("STOPPED: " + ex.Message);
+                Console.WriteLine("Nothing was changed.");
+                return 1;
+            }
+        }
+
+        static int Migrate(string path, string prefixArg, string apiDir, bool dryRun, bool backup)
         {
             SourceFile file = SourceFile.Read(path);
             string original = file.Text;
-            string prefix = prefixArg != null ? Util.CleanPrefix(prefixArg) : Util.DefaultPrefix(System.IO.Path.GetFileNameWithoutExtension(path));
-            List<string> report = new List<string>();
-
+            string prefix = prefixArg != null ? Util.CleanPrefix(prefixArg) : Util.DefaultPrefix(Path.GetFileNameWithoutExtension(path));
+            List<string> changes = new List<string>();
             Parser parser;
             Lexer lexer;
             Block root;
@@ -58,21 +72,18 @@ namespace LuaTool
             Analysis a = new Analysis(api);
             a.Run(root);
             int shift = Util.CountLines(text) - Util.CountLines(original);
-            if (a.NewCalls.Count > 1)
-            {
-                Console.WriteLine("STOPPED: " + path + " has " + a.NewCalls.Count + " separate qLocalization dictionaries (lines "
-                    + string.Join(", ", a.NewCalls.Select(c => (c.Line - shift).ToString()).ToArray())
-                    + "), it looks like several scripts in one file. migrate works with one script per file: split it or change it by hand");
-                Console.WriteLine("Nothing was changed.");
-                return 1;
-            }
-            if (a.NewCalls.Count == 1 && a.DictCall == null)
-            {
-                Console.WriteLine("STOPPED: the dictionary on line " + (a.NewCalls[0].Line - shift) + " is built by code, not written as a table, so migrate cannot read its keys");
-                Console.WriteLine("Nothing was changed.");
-                return 1;
-            }
+            MigrationGuard.ValidateInput(a, shift);
             string locVar = a.LocVar ?? "localization";
+            if (a.DictStat == null)
+            {
+                int suffix = 2;
+                while (lexer.Tokens.Any(t => t.Type == TokenType.Name && t.Value == locVar))
+                    locVar = "localization" + suffix++;
+            }
+            if (!a.HasWrapLibrary && a.GlobalDefs.Contains("Menu"))
+                throw new InvalidDataException("the script reassigns Menu, insert the wrapper manually");
+            if (a.LocalDecls.ContainsKey("qLocalization"))
+                throw new InvalidDataException("a second local qLocalization declaration hides the embedded library");
 
             List<string> ordered = new List<string>();
             foreach (string l in new[] { "en", "ru" }.Concat(a.Languages)) if (!ordered.Contains(l)) ordered.Add(l);
@@ -88,10 +99,14 @@ namespace LuaTool
             List<string> keyOrder = new List<string>();
             Dictionary<string, Dictionary<string, string>> dict = new Dictionary<string, Dictionary<string, string>>();
             bool renamed = false;
-            List<string> dynamicPrefixes = a.Concats.Select(c => ((StringExpr)c.Left).Value).Where(v => v.EndsWith(".", StringComparison.Ordinal)).Distinct().ToList();
+            var sources = new Dictionary<string, string>();
             foreach (DictEntry e in a.Entries)
             {
-                string newKey = Flat(e.Path, prefix, rootSeg, dynamicPrefixes);
+                string newKey = Flat(e.Path, prefix, rootSeg);
+                string prior;
+                if (sources.TryGetValue(newKey, out prior) && prior != e.Path)
+                    throw new InvalidDataException("key collision: " + prior + " and " + e.Path + " both become " + newKey);
+                sources[newKey] = e.Path;
                 if (newKey != e.Path) renamed = true;
                 pathMap[e.Path] = newKey;
                 if (!dict.ContainsKey(newKey))
@@ -99,50 +114,22 @@ namespace LuaTool
                     dict[newKey] = new Dictionary<string, string>();
                     keyOrder.Add(newKey);
                 }
+                if (dict[newKey].ContainsKey(e.Lang))
+                    throw new InvalidDataException("duplicate translation: " + e.Lang + " / " + e.Path);
                 dict[newKey][e.Lang] = text.Substring(e.Value.Start, e.Value.End - e.Value.Start);
             }
             int fromDictionary = a.Entries.Count;
+            if (renamed) MigrationGuard.ValidateRename(a, pathMap, shift);
 
             List<Edit> edits = new List<Edit>();
             HashSet<Node> covered = new HashSet<Node>();
             List<string> manual = new List<string>();
-            List<string> dynamic = new List<string>();
             List<string> notes = new List<string>();
-
-            HashSet<StringExpr> tabNames = new HashSet<StringExpr>(a.Usages.Where(u => u.Kind == "tab").Select(u => u.Arg as StringExpr).Where(x => x != null));
             List<string> tabs = new List<string>();
-            foreach (StringExpr s in a.Strings)
-            {
-                if (a.InDictionary(s)) continue;
-                string nk;
-                if (pathMap.TryGetValue(s.Value, out nk) && nk != s.Value)
-                {
-                    string plain = tabNames.Contains(s) ? TabText(dict, nk) : null;
-                    edits.Add(new Edit { Start = s.Start, End = s.End, Text = plain ?? Util.Quote(nk) });
-                    if (plain != null) tabs.Add(s.Raw + " -> " + plain);
-                    else if (tabNames.Contains(s)) manual.Add("tab name " + s.Raw + " is a translation key without English text, but tabs are not translated: write the tab name in English by hand");
-                    covered.Add(s);
-                }
-            }
-
-            foreach (BinaryExpr cat in a.Concats)
-            {
-                StringExpr left = (StringExpr)cat.Left;
-                if (covered.Contains(left) || a.InDictionary(left)) continue;
-                string v = left.Value;
-                if (v.Length == 0 || !pathMap.Keys.Any(p => p.StartsWith(v, StringComparison.Ordinal) && p.Length > v.Length)) continue;
-                if (!v.EndsWith(".") && !v.EndsWith("_")) continue;
-                string flatPrefix = v.EndsWith(".") ? FlatPrefix(v, prefix, rootSeg) : null;
-                if (flatPrefix == null || flatPrefix == v) continue;
-                edits.Add(new Edit { Start = left.Start, End = left.End, Text = Util.Quote(flatPrefix) });
-                covered.Add(left);
-                dynamic.Add(left.Raw + " .. -> " + Util.Quote(flatPrefix) + " ..");
-            }
-
-            HashSet<string> usedKeys = new HashSet<string>(dict.Keys);
+            var changedMenuNames = new HashSet<string>();
             int fromText = 0;
-            int insertPos = a.DictStat != null ? a.DictStat.End : Util.LibraryEnd(text);
-            bool willWrap = !a.HasWrapLibrary && (a.DictStat != null || a.DictCall == null);
+            int insertPos = a.DictStat != null ? a.DictStat.End : a.LocalizerStat.End;
+            bool willWrap = !a.HasWrapLibrary;
             LocalStat rawAlias = willWrap ? a.MenuAliases.Where(x => x.Start >= insertPos).OrderBy(x => x.End).LastOrDefault() : null;
             if (rawAlias != null) insertPos = rawAlias.End;
             foreach (Usage u in a.Usages)
@@ -150,21 +137,41 @@ namespace LuaTool
                 if (a.InLocalizer(u.Arg) || a.InDictionary(u.Arg)) continue;
                 StringExpr lit = u.Arg as StringExpr;
                 if (lit == null || covered.Contains(lit)) continue;
+                if (u.Kind != "get" && !u.WrappedKnown) continue;
                 string v = lit.Value;
+                string mapped;
+                bool known = pathMap.TryGetValue(v, out mapped);
                 if (u.Kind == "tab")
                 {
-                    string plain = dict.ContainsKey(v) ? TabText(dict, v) : null;
-                    if (plain != null)
+                    if (known)
                     {
-                        edits.Add(new Edit { Start = lit.Start, End = lit.End, Text = plain });
-                        tabs.Add(lit.Raw + " -> " + plain);
+                        string plain = TabText(dict, mapped);
+                        if (plain == null) throw new InvalidDataException("tab needs English text at line " + (lit.Line - shift));
+                        if (plain != lit.Raw)
+                        {
+                            edits.Add(new Edit { Start = lit.Start, End = lit.End, Text = plain });
+                            tabs.Add(lit.Raw + " -> " + plain);
+                            changedMenuNames.Add(v);
+                        }
                     }
-                    else if (dict.ContainsKey(v)) manual.Add("tab name " + lit.Raw + " is a translation key without English text, but tabs are not translated: write the tab name in English by hand");
                     else if (Util.IsCyrillic(v)) manual.Add("tab name " + lit.Raw + " is not translatable, rename it to English by hand (this resets its saved settings)");
                     covered.Add(lit);
                     continue;
                 }
-                if (dict.ContainsKey(v) || pathMap.ContainsKey(v)) { covered.Add(lit); continue; }
+                if (known)
+                {
+                    if (mapped != v && u.Kind != "get" && u.Kind != "bindname" && !Effective(u.Receiver, willWrap, insertPos))
+                        throw new InvalidDataException("renamed key would remain unwrapped at line " + (lit.Line - shift));
+                    if (mapped != v || u.Kind == "bindname")
+                    {
+                        string expr = Util.Quote(mapped);
+                        if (u.Kind == "bindname") expr = locVar + ".Get(" + expr + ")";
+                        edits.Add(new Edit { Start = lit.Start, End = lit.End, Text = expr });
+                        if (u.Kind == "name") changedMenuNames.Add(v);
+                    }
+                    covered.Add(lit);
+                    continue;
+                }
                 if (v.Length == 0) continue;
                 if (u.Kind == "get") continue;
                 if (Util.KeyPattern.IsMatch(v))
@@ -172,9 +179,7 @@ namespace LuaTool
                     string close = Api.Suggest(v, dict.Keys);
                     if (close != null)
                     {
-                        manual.Add("key '" + v + "' (line " + LineOf(text, lit.Start, a) + ") is not in the dictionary, did you mean '" + close + "'?");
-                        covered.Add(lit);
-                        continue;
+                        throw new InvalidDataException("unknown key '" + v + "' at line " + (lit.Line - shift) + ", did you mean '" + close + "'?");
                     }
                 }
                 if (u.Kind == "create")
@@ -185,20 +190,26 @@ namespace LuaTool
                 }
                 if (u.WrappedKnown && !Effective(u.Receiver, willWrap, insertPos))
                 {
-                    manual.Add("'" + Util.Short(v) + "' (line " + LineOf(text, lit.Start, a) + ") is created through a Menu that stays unwrapped, so it was left as text: build it from the wrapped Menu, then run migrate again");
-                    covered.Add(lit);
-                    continue;
+                    throw new InvalidDataException("menu item at line " + (lit.Line - shift) + " would remain unwrapped");
                 }
                 string baseName = u.Base;
                 if (u.Kind == "item") baseName = (u.Base ?? "items") + "_" + Util.Slug(v, 3);
                 else if (baseName == null) baseName = (u.Receiver != null && u.Receiver.Kind == Kind.Tab3 ? "group_" : "") + Util.Slug(v, 3);
-                string key = NewKey(prefix, baseName, lit.Raw, dict, usedKeys, keyOrder);
+                string key = NewKey(prefix, baseName, dict, keyOrder);
                 string lang = Util.IsCyrillic(v) ? "ru" : "en";
                 dict[key][lang] = lit.Raw;
                 fromText++;
+                if (u.Kind == "name") changedMenuNames.Add(v);
                 string replacement = u.Kind == "bindname" ? locVar + ".Get(" + Util.Quote(key) + ")" : Util.Quote(key);
                 edits.Add(new Edit { Start = lit.Start, End = lit.End, Text = replacement });
                 covered.Add(lit);
+            }
+
+            foreach (StringExpr find in a.FindArgs)
+            {
+                string mapped;
+                if (changedMenuNames.Contains(find.Value) || pathMap.TryGetValue(find.Value, out mapped) && mapped != find.Value)
+                    throw new InvalidDataException("Menu.Find may refer to a renamed menu item at line " + (find.Line - shift));
             }
 
             int wrapCount = 0;
@@ -238,7 +249,7 @@ namespace LuaTool
             bool dictNeedsWrite = renamed || fromText > 0;
 
             Dictionary<string, List<string>> need = new Dictionary<string, List<string>>();
-            string dictText = BuildDictionary(locVar, ordered, keyOrder, dict, indent, need);
+            string dictText = BuildDictionary(ordered, keyOrder, dict, indent, need);
             string wrapLine = "local Menu = " + locVar + ".WrapLibrary(Menu)";
 
             if (rawAlias != null && needWrapLib)
@@ -252,62 +263,82 @@ namespace LuaTool
             {
                 TypeInfo rt = reg.Value;
                 if (rt == null || rt.Kind == Kind.None || rt.Wrapped || !Effective(rt, willWrap, insertPos)) continue;
-                manual.Add(locVar + ".Register on line " + LineOf(text, reg.Key.Start, a) + " gets an object that WrapLibrary now translates too, so its name has two translations: create it from a raw Menu alias or drop the Register");
+                throw new InvalidDataException("Register would overlap with the new wrapper at line " + (reg.Key.Line - shift));
             }
 
             if (a.DictStat != null)
             {
-                if (dictNeedsWrite) edits.Add(new Edit { Start = a.DictStat.Start, End = a.DictStat.End, Text = dictText + (needWrapLib ? "\n\n" + wrapLine : "") });
-                else if (needWrapLib) edits.Add(new Edit { Start = a.DictStat.End, End = a.DictStat.End, Text = "\n\n" + wrapLine });
+                if (dictNeedsWrite)
+                {
+                    Expr table = a.DictCall.Args[0];
+                    edits.Add(new Edit { Start = table.Start, End = table.End, Text = dictText });
+                }
+                if (needWrapLib) edits.Add(new Edit { Start = a.DictStat.End, End = a.DictStat.End, Text = "\n\n" + wrapLine });
                 addedWrap = addedWrap || needWrapLib;
-            }
-            else if (a.DictCall != null)
-            {
-                manual.Add("the dictionary is not stored in a single local, it was left as it is");
             }
             else
             {
-                int at = Util.LibraryEnd(text);
-                while (at < text.Length && text[at] == '\n') at++;
-                edits.Add(new Edit { Start = at, End = at, Text = dictText + (needWrapLib ? "\n\n" + wrapLine : "") + "\n\n" });
+                int at = a.LocalizerStat.End;
+                string declaration = "local " + locVar + " = qLocalization.new(" + dictText + ")";
+                edits.Add(new Edit { Start = at, End = at, Text = "\n\n" + declaration + (needWrapLib ? "\n\n" + wrapLine : "") + "\n" });
                 addedWrap = addedWrap || needWrapLib;
             }
 
-            int dictAnchor = a.DictStat != null ? a.DictStat.Start : Util.LibraryEnd(text);
+            int dictAnchor = a.DictStat != null ? a.DictStat.Start : a.LocalizerStat.End;
             foreach (Expr raw in a.RawMenuCalls)
             {
                 if (raw.Start < dictAnchor && !a.InLocalizer(raw))
                 {
-                    string line = LineText(text, raw.Start).Trim();
-                    manual.Add("Menu is used above the dictionary (line " + LineOf(text, raw.Start, a) + "): " + Util.Short(line) + ". Widgets made there skip the translation wrapper, move that code below the dictionary");
+                    throw new InvalidDataException("menu created above the dictionary at line " + (raw.Line - shift));
                 }
             }
             if (a.AiBridgeUnguardedLine > 0) manual.Add("ai_bridge exists only with qMCP, without it line " + LineOf(text, LineStart(text, a.AiBridgeUnguardedLine), a) + " throws an error: switch to Log.Write behind a debug switch");
             else if (a.UsesAiBridge) manual.Add("logs go through ai_bridge (qMCP), they are silent without that MCP: switch to Log.Write behind a debug switch");
 
             List<Edit> applied;
-            string result = Apply(text, edits, manual, out applied);
+            foreach (Edit edit in edits)
+            {
+                if (edit.Start == edit.End) continue;
+                Comment comment = lexer.Comments.FirstOrDefault(c => c.Start >= edit.Start && c.Start < edit.End);
+                if (comment != null)
+                    throw new InvalidDataException("a comment would be removed at line " + (comment.Line - shift));
+                if (!dryRun || a.DictCall != null && edit.Start == a.DictCall.Args[0].Start) continue;
+                string before = text.Substring(edit.Start, edit.End - edit.Start);
+                changes.Add(Util.Quote(Util.Short(before)) + " -> " + Util.Quote(Util.Short(edit.Text)));
+            }
+            string result = Apply(text, edits, out applied);
             manual = manual.Select(m => ResolveLines(m, applied, result)).ToList();
             notes = notes.Select(m => ResolveLines(m, applied, result)).ToList();
             bool changed = result != original;
-            if (changed) file.Write(result);
+            if (changed)
+            {
+                MigrationGuard.ValidateResult(result, api, dict.Values.Sum(d => d.Count));
+                file.Replace(result, dryRun, backup);
+            }
 
-            Program.Say(embedded ? "EMBEDDED localizer at the top of " + path : null);
+            if (dryRun) Console.WriteLine("DRY-RUN: preview only, no files written");
+            if (embedded) Console.WriteLine("LOCALIZER: embed qLocalization at the top of " + path);
+            if (changed && backup) Console.WriteLine("BACKUP: " + path + ".bak");
             if (!changed)
             {
-                Console.WriteLine("NOTHING TO CHANGE: " + path + " already follows the rules");
+                Console.WriteLine("NOTHING TO CHANGE: " + path);
             }
             else
             {
-                Console.WriteLine("MIGRATED " + path + " (key prefix '" + prefix + "_')");
+                Console.WriteLine((dryRun ? "WOULD MIGRATE " : "MIGRATED ") + path + " (key prefix '" + prefix + "_')");
                 Console.WriteLine("KEYS: " + keyOrder.Count + " total, " + fromDictionary + " entries from the old dictionary" + (renamed ? " (renamed to flat keys)" : "") + ", " + fromText + " strings taken from the code");
+            }
+            if (dryRun)
+            {
+                foreach (var pair in pathMap.Where(kv => kv.Key != kv.Value))
+                    Console.WriteLine("CHANGE: dictionary " + pair.Key + " -> " + pair.Value);
+                foreach (string change in changes) Console.WriteLine("CHANGE: " + change);
             }
             if (wrapCount > 0) Console.WriteLine("WRAP: removed " + wrapCount + " manual " + locVar + ".Wrap(...), the menu goes through WrapLibrary now");
             if (addedWrap) Console.WriteLine("WRAP: added " + wrapLine);
             foreach (string t in tabs) Console.WriteLine("TAB: " + t + " (tab names are not translated, so they stay plain English text)");
-            if (changed && a.MenuPlaces.Count > 0)
+            if (changed && tabs.Count == 0 && a.MenuPlaces.Count > 0)
                 Console.WriteLine("PLACE: the menu location is kept as it was: " + a.MenuPlaces[0].Value + (a.MenuPlaces.Count > 1 ? " (and " + (a.MenuPlaces.Count - 1) + " more Menu.Create calls, also untouched)" : ""));
-            foreach (string d in dynamic) Console.WriteLine("DYNAMIC: " + d + " (key built in code, check that every result exists in the dictionary)");
             foreach (string lang in ordered)
             {
                 List<string> list;
@@ -316,7 +347,7 @@ namespace LuaTool
             }
             foreach (string m in manual.Distinct()) Console.WriteLine("MANUAL: " + m);
             foreach (string n in notes) Console.WriteLine("NOTE: " + n);
-            if (changed && (renamed || fromText > 0 || tabs.Count > 0)) Console.WriteLine("NOTE: names of menu items, groups or tabs changed, so their saved values and key binds reset once (dotted names were not saved anyway): tell the players");
+            if (changedMenuNames.Count > 0) Console.WriteLine("NOTE: renaming menu items, groups or tabs may reset their saved values and key binds");
             Console.WriteLine("BODY starts at line " + Util.BodyLine(result) + ". Add the NEED translations, fix MANUAL items, then run check");
             return 0;
         }
@@ -328,58 +359,49 @@ namespace LuaTool
             return willWrap && t.GlobalRef && t.RefPos > insertPos;
         }
 
-        static string Flat(string path, string prefix, string rootSeg, List<string> dynamicPrefixes)
+        static string Flat(string path, string prefix, string rootSeg)
         {
             if (path.IndexOf('.') < 0) return path;
-            string dyn = dynamicPrefixes.Where(d => path.StartsWith(d, StringComparison.Ordinal) && path.Length > d.Length).OrderByDescending(d => d.Length).FirstOrDefault();
-            if (dyn != null) return FlatPrefix(dyn, prefix, rootSeg) + path.Substring(dyn.Length);
             string p = path;
             if (rootSeg != null && p.StartsWith(rootSeg, StringComparison.Ordinal)) p = p.Substring(rootSeg.Length);
             string flat = Util.Snake(p);
-            return flat.Length == 0 ? prefix : prefix + "_" + flat;
+            if (flat.Length == 0) throw new InvalidDataException("cannot derive a flat key for " + Util.Quote(path));
+            return prefix + "_" + flat;
         }
 
-        static string FlatPrefix(string dotted, string prefix, string rootSeg)
-        {
-            string body = dotted;
-            if (rootSeg != null && body.StartsWith(rootSeg, StringComparison.Ordinal)) body = body.Substring(rootSeg.Length);
-            body = Util.Snake(body);
-            return body.Length == 0 ? prefix + "_" : prefix + "_" + body + "_";
-        }
-
-        static string NewKey(string prefix, string baseName, string raw, Dictionary<string, Dictionary<string, string>> dict, HashSet<string> used, List<string> order)
+        static string NewKey(string prefix, string baseName, Dictionary<string, Dictionary<string, string>> dict, List<string> order)
         {
             string b = Util.KeyPart(baseName);
             string key = prefix + "_" + b;
             key = Regex.Replace(key, "_+", "_");
             int n = 2;
             string candidate = key;
-            while (used.Contains(candidate))
-            {
-                Dictionary<string, string> existing;
-                if (dict.TryGetValue(candidate, out existing) && existing.Values.Contains(raw)) return candidate;
-                candidate = key + "_" + n;
-                n++;
-            }
-            used.Add(candidate);
+            while (dict.ContainsKey(candidate)) candidate = key + "_" + n++;
             dict[candidate] = new Dictionary<string, string>();
             order.Add(candidate);
             return candidate;
         }
 
-        static string BuildDictionary(string locVar, List<string> langs, List<string> keys, Dictionary<string, Dictionary<string, string>> dict, string indent, Dictionary<string, List<string>> need)
+        static string Field(string name)
+        {
+            var tokens = new Lexer(name).Run();
+            return tokens.Count == 2 && tokens[0].Type == TokenType.Name && tokens[0].Text == name
+                ? name : "[" + Util.Quote(name) + "]";
+        }
+
+        static string BuildDictionary(List<string> langs, List<string> keys, Dictionary<string, Dictionary<string, string>> dict, string indent, Dictionary<string, List<string>> need)
         {
             StringBuilder sb = new StringBuilder();
-            sb.Append("local ").Append(locVar).Append(" = qLocalization.new({\n");
+            sb.Append("{\n");
             foreach (string lang in langs)
             {
-                sb.Append(indent).Append(lang).Append(" = {\n");
+                sb.Append(indent).Append(Field(lang)).Append(" = {\n");
                 foreach (string k in keys)
                 {
                     string raw;
                     if (dict[k].TryGetValue(lang, out raw))
                     {
-                        sb.Append(indent).Append(indent).Append(k).Append(" = ").Append(raw).Append(",\n");
+                        sb.Append(indent).Append(indent).Append(Field(k)).Append(" = ").Append(raw).Append(",\n");
                     }
                     else
                     {
@@ -390,7 +412,7 @@ namespace LuaTool
                 }
                 sb.Append(indent).Append("},\n");
             }
-            sb.Append("})");
+            sb.Append("}");
             return sb.ToString();
         }
 
@@ -457,15 +479,7 @@ namespace LuaTool
             });
         }
 
-        static string LineText(string text, int offset)
-        {
-            int s = text.LastIndexOf('\n', Math.Max(0, offset - 1)) + 1;
-            int e = text.IndexOf('\n', offset);
-            if (e < 0) e = text.Length;
-            return text.Substring(s, e - s);
-        }
-
-        static string Apply(string text, List<Edit> edits, List<string> manual, out List<Edit> applied)
+        static string Apply(string text, List<Edit> edits, out List<Edit> applied)
         {
             List<Edit> sorted = edits.OrderByDescending(e => e.Start).ThenByDescending(e => e.End).ToList();
             StringBuilder sb = new StringBuilder(text);
@@ -475,8 +489,7 @@ namespace LuaTool
             {
                 if (e.End > limit)
                 {
-                    manual.Add("overlapping change on line " + LineOf(text, e.Start, null) + " was skipped, check that spot by hand");
-                    continue;
+                    throw new InvalidDataException("overlapping migration edits, migrate the affected code by hand");
                 }
                 sb.Remove(e.Start, e.End - e.Start);
                 sb.Insert(e.Start, e.Text);

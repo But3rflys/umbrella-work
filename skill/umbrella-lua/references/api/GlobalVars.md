@@ -1,19 +1,18 @@
 # GlobalVars
-Talbe to work with game's global variables.
 
 GlobalVars.GetFrameCount() -> integer
-  Returns absolute frame counter. Continues to increase even if game is paused.
+  Абсолютный счётчик кадров. Продолжает расти на паузе.
 GlobalVars.GetAbsFrameTime() -> number
-  Returns absolute frame time.
+  Абсолютное время кадра.
 GlobalVars.GetAbsFrameTimeDev() -> number
-  Returns absolute frame time. No idea what's the difference between this and GetAbsFrameTime.
+  Отличие от `GetAbsFrameTime` в справочнике не уточнено.
 GlobalVars.GetMapName() -> string
-  Returns full name of the current map. For example, "maps/dota.vpk" or "maps/hero_demo_main.vpk".
+  Полный путь к карте, например `maps/dota.vpk` или `maps/hero_demo_main.vpk`.
 GlobalVars.GetMapGroupName() -> string
-  Returns short name of the current map. For example, "dota" or "hero_demo_main".
+  Краткое имя карты, например `dota` или `hero_demo_main`.
 GlobalVars.GetCurTime() -> number
-  TODO
+  Текущее время. Поведение на паузе не описано.
 GlobalVars.GetServerTick() -> integer
-  TODO
+  Номер серверного тика.
 GlobalVars.GetIntervalPerTick() -> number
-  TODO
+  Интервал между тиками.

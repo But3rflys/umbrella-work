@@ -85,16 +85,19 @@ def releases_block(script, mine):
     top = mine[0]
     a = asset_of(top, script)
     day = (top.get("published_at") or "")[:10]
+    is_skill = script == CATALOG.get("skill")
     if a:
-        out.append("Скачать: [%s](%s) — `%s`, %s"
-                   % (a["name"], a["browser_download_url"], top["tag_name"], day))
+        download = ("[Скачать %s](%s) (`%s`, %s)" if is_skill
+                    else "Скачать: [%s](%s) — `%s`, %s")
+        out.append(download % (a["name"], a["browser_download_url"], top["tag_name"], day))
         out.append("")
 
     out.append("| версия | дата | файл | загрузок |")
     out.append("| --- | --- | --- | --- |")
+    missing = "-" if is_skill else "—"
     for r in mine:
         a = asset_of(r, script)
-        link = "[%s](%s)" % (a["name"], a["browser_download_url"]) if a else "—"
+        link = "[%s](%s)" % (a["name"], a["browser_download_url"]) if a else missing
         count = a["download_count"] if a else 0
         out.append("| [`%s`](%s) | %s | %s | %d |"
                    % (r["tag_name"], r["html_url"], (r.get("published_at") or "")[:10], link, count))

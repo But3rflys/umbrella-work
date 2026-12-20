@@ -93,8 +93,7 @@ Vector:MoveForward(angle: Angle, distance: number) -> Vector
   Moves vector forward by a specified distance in the direction defined by a given Angle.
   distance: distance to move
 ```lua
--- entity position moved forward by 300
-local pos = Entity.GetAbsOrigin(entity):MoveForward(Entity.GetRotation(entity), 300);
+local pos = Entity.GetAbsOrigin(entity):MoveForward(Entity.GetRotation(entity), 300)
 ```
 Vector:ToAngle() -> Vector
   Converts Vector to Angle. See <https://github.com/ValveSoftware/source-sdk-2013/blob/0565403b153dfcde602f6f58d8f4d13483696a13/src/mathlib/mathlib\_base.cpp#L535>

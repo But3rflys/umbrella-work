@@ -21,32 +21,33 @@ GridNav.BuildPath(start: Vector, end_: Vector, [ignoreTrees: boolean = false], [
   end_: position to end
   ignoreTrees: true if you want to exclude static trees from the pathing
   npc_map: map with the npc's positions which works as additional mask for terrain map
+  Для примера исключаем героя из карты препятствий и учитываем временные деревья. Освобождаем карту сразу после расчёта пути.
 ```lua
--- build_path.lua
+local path = {}
+
 return {
-    OnUpdate = function()
-        local ignore_trees = false;
-        local my_hero = Heroes.GetLocal();
-        local start_pos = Entity.GetAbsOrigin(my_hero);
-        local end_pos = Input.GetWorldCursorPos();
+	OnUpdate = function()
+		local hero = Heroes.GetLocal()
+		if not hero then
+			path = {}
+			return
+		end
+		local start_pos = Entity.GetAbsOrigin(hero)
+		local end_pos = Input.GetWorldCursorPos()
+		local npc_map = GridNav.CreateNpcMap({hero}, true)
+		path = GridNav.BuildPath(start_pos, end_pos, false, npc_map)
+		GridNav.ReleaseNpcMap(npc_map)
+	end,
 
-        -- create npc map with the temp trees but with no local hero in it
-        local npc_map = GridNav.CreateNpcMap({Heroes.GetLocal()}, not ignore_trees);
-
-        local path = GridNav.BuildPath(start_pos, end_pos, ignore_trees, npc_map);
-        local prev_x, prev_y = nil, nil;
-        for i, pos in pairs(path) do
-            local x, y, visible = Renderer.WorldToScreen(pos);
-            if (prev_x and visible) then
-                Renderer.SetDrawColor(255, 255, 255, 255);
-                Renderer.DrawLine(prev_x, prev_y, x, y);
-            end
-            prev_x, prev_y = x, y;
-        end
-
-        -- releasing allocated npc map after we done with build pathing
-        GridNav.ReleaseNpcMap(npc_map)
-    end
+	OnDraw = function()
+		local last_x, last_y, was_visible
+		Renderer.SetDrawColor(255, 255, 255, 255)
+		for _, pos in ipairs(path) do
+			local x, y, visible = Renderer.WorldToScreen(pos)
+			if was_visible and visible then Renderer.DrawLine(last_x, last_y, x, y) end
+			last_x, last_y, was_visible = x, y, visible
+		end
+	end
 }
 ```
 GridNav.IsTraversableFromTo(start: Vector, end_: Vector, [ignoreTrees: boolean = false], [npc_map: GridNavNpcMap|nil = nil]) -> boolean

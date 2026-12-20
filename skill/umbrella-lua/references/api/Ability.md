@@ -34,7 +34,7 @@ Ability.GetDispellableType(ability: CAbility, [from_static_data: boolean = false
   Returns the dispel type of this Ability.
   from_static_data: if true will check from ability static data
 Ability.GetLevelSpecialValueFor(ability: CAbility, name: string, [lvl: integer = -1]) -> number
-  WRONG API FIX ME IT MUST BE GetSpecialValueFor.
+  В старом описании упомянуто имя `GetSpecialValueFor`. В комплекте есть только сигнатура `Ability.GetLevelSpecialValueFor`.
   name: Special value name. Can be found in the ability KV file. (assets/data/npc_abilities.json)
   lvl: Ability level, if -1 will automatically get lvl.
 Ability.IsReady(ability: CAbility) -> boolean
@@ -139,9 +139,7 @@ Ability.GetChannelStartTime(ability: CAbility) -> number
 Ability.GetCastStartTime(ability: CAbility) -> number
   Returns the gametime the ability will be casted. Requires the ability to be in the cast state when called.
 Ability.IsInIndefinateCooldown(ability: CAbility) -> boolean
-  Returns true if the cooldown of the ability is indefinite.
-Ability.IsInIndefinateCooldown(ability: CAbility) -> boolean
-  Returns true if the cooldown of the ability is frozen.
+  Проверяет бессрочную перезарядку. В старом описании тем же именем обозначена и замороженная перезарядка. Различие не подтверждено.
 Ability.GetOverrideCastPoint(ability: CAbility) -> number
   Returns the overridden cast point. Example: Arcane Blink.
 Ability.IsStolen(ability: CAbility) -> boolean

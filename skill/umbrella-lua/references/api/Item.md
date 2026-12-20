@@ -55,11 +55,8 @@ Item.GetPlayerOwnerID(item: CItem) -> integer
 Item.GetCost(item: CItem) -> integer
   Returns item cost.
 Item.GetStockCount(item_id: integer, [team: Enum.TeamNum = Enum.TeamNum.TEAM_RADIANT]) -> integer
-  ! Item id can be found in assets/data/items.json file in cheat folder.
-  Returns amount of remaining items in shop by item id.
-  team: - Optional. Default is local player's team.
+  Возвращает остаток предмета в магазине. Для команды по умолчанию описание и сигнатура расходятся. Если команда важна, укажи её явно.
+  ID предмета сверь с `assets/data/items.json`. В примере 42 соответствует `item_ward_observer`.
 ```lua
--- "item_ward_observer": {
---     "ID": "42",
-Log.Write("Observers available: " .. Item.GetStockCount(42))
+local observers = Item.GetStockCount(42, Enum.TeamNum.TEAM_RADIANT)
 ```

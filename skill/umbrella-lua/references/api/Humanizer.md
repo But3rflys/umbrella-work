@@ -13,6 +13,6 @@ Humanizer.GetServerCursorPos() -> Vector
 Humanizer.GetOrderQueue() -> {player: CPlayer, orderType: Enum.UnitOrder, targetIndex: integer, position: Vector, abilityIndex: integer, orderIssuer: Enum.PlayerOrderIssuer, unit: CNPC, orderQueueBehavior: integer, showEffects: boolean, triggerCallBack: boolean, isByMiniMap: boolean, addTime: number }[]
   Returns information about the current humanizer order queue.
 Humanizer.IsSafeTarget(entity: CEntity) -> boolean
-  Returns information about the current humanizer order queue.
+  Критерий проверки цели в справочнике не уточнён.
 Humanizer.ForceUserOrderByMinimap()
-  Forces current user order by minimap. Must be called in OnPrepareUnitOrder
+  Forces current user order by minimap. Must be called in OnPrepareUnitOrders.

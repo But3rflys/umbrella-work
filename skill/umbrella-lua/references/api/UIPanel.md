@@ -14,15 +14,13 @@ UIPanel:SetVisible(newState: boolean)
 UIPanel:GetClassList() -> string[]
   Returns class name list.
 UIPanel:FindChildInLayoutFile(id: string) -> UIPanel|nil
-  ???.
 UIPanel:FindPanelInLayoutFile(id: string) -> UIPanel|nil
-  ???.
 UIPanel:FindChildTraverse(id: string) -> UIPanel|nil
   Recursive find child by id.
 UIPanel:FindChildWithClass(className: string) -> UIPanel|nil
   Finds first child with provided class name.
 UIPanel:GetChildCount() -> integer
-  Returns child by count.
+  Returns the number of children.
 UIPanel:GetChild(index: number) -> UIPanel|nil
   Returns child by index.
 UIPanel:GetChildByPath(path: string[], [bLogError: boolean = false]) -> UIPanel|nil
@@ -47,7 +45,7 @@ UIPanel:GetLayoutWidth() -> integer
 UIPanel:GetParent() -> UIPanel|nil
   Returns the panel's parent.
 UIPanel:GetRootParent() -> UIPanel|nil
-  Returns the panel's root parent. ???
+  Returns the panel's root parent.
 UIPanel:GetXOffset() -> integer
   Returns the panel's relative X offset.
 UIPanel:GetYOffset() -> integer
@@ -64,42 +62,9 @@ UIPanel:BSetProperty(key: string, value: string) -> boolean
 UIPanel:SetStyle(cssString: string) -> boolean
   Sets the panel style.
 ```lua
--- set_style.lua
-local css_like_table = {
-    ["horizontal-align"] = "center",
-	["vertical-align"] = "center",
-    ["transform"] = "translate3d( 0px, -0px, 0px ) scale3d(1, 1, 1)",
-    ["padding-left"] = "0px",
-    ["margin"] = "0px",
-    ["border-radius"] = "4px",
-    ["background-color"] = "none",
-    ["box-shadow"] = "none",
-    ["color"] = "gradient( linear, 0% 100%, 0% 0%, from( #ff00FF ), to( #5C9C68 ) )",
-    ["font-size"] = "20px",
-    ["text-align"] = "center",
-    ["text-decoration"] = "none",
-    ["background-size"] = "0% 0%",
-    ["opacity-mask"] = 'url("s2r://panorama/images/masks/hudchat_mask_psd.vtex") 1.0',
-    ["hue-rotation"] = "-10deg",
-    ["text-shadow"] = "2px 2px #111111b0",
-    ["blur"] = "gaussian(0px)",
-    ["line-height"] = "120%",
-    ["font-family"] = "Radiance",
-    ["border-brush"] = "gradient( linear, 0% 0%, 0% 100%, from( #96c5ff96 ), to( #12142d2d ) )",
-}
-
-
-local function css_to_string(tbl)
-    local str = ""
-    for k, v in pairs(tbl) do
-        str = str .. k .. ": " .. v .. "; "
-    end
-    return str;
-end
-
-local health_label = Panorama.GetPanelByName("HealthLabel");
-if (health_label) then
-    health_label:SetStyle(css_to_string(css_like_table))
+local health_label = Panorama.GetPanelByName("HealthLabel", false)
+if health_label then
+	health_label:SetStyle("font-size: 20px; text-align: center;")
 end
 ```
 UIPanel:SetAttribute(key: string, value: string)

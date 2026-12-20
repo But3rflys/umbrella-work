@@ -8,18 +8,13 @@ NPCs.Get(index: integer) -> CNPC|nil
   index: Index of NPC in cheat list.
 NPCs.GetAll([filter: Enum.UnitTypeFlags|fun(npc: CNPC):boolean = nil]) -> CNPC[]
   Return all NPCs in cheat list. Can be filtered by unit type or custom function. Unit type filter is a much faster than custom function and can be or'ed to filter multiple types.
+  Первый фильтр выбирает строения без башен. Второй использует битовую маску для выбора башен и героев.
 ```lua
--- filter function to get all structures except towers
-for _, v in pairs(NPCs.GetAll(function (npc)
-     return NPC.IsStructure(npc) and not NPC.IsTower(npc);
-end)) do
-     print(NPC.GetUnitName(v))
-end
+local buildings = NPCs.GetAll(function(npc)
+	return NPC.IsStructure(npc) and not NPC.IsTower(npc)
+end)
 
--- get all towers and heroes (x5 times faster than filter function)
-for _, v in pairs(NPCs.GetAll(Enum.UnitTypeFlags.TYPE_TOWER | Enum.UnitTypeFlags.TYPE_HERO)) do
-		print(NPC.GetUnitName(v))
-end
+local towers_and_heroes = NPCs.GetAll(Enum.UnitTypeFlags.TYPE_TOWER | Enum.UnitTypeFlags.TYPE_HERO)
 ```
 NPCs.GetInScreen([filter: Enum.UnitTypeFlags|nil = nil], [skipDormant: boolean = true]) -> {entity:CNPC, position:Vec2}[]
   Return all NPCs in cheat list that visible on your screen. Can be filtered by unit type argument.

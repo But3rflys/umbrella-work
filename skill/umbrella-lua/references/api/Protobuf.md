@@ -9,20 +9,17 @@ protobuf.encodeFromJSON(name: string, json: string) -> table
   Encodes a JSON string into a serialized protobuf message. Returns a table with binary (userdata pointer) and size (number) fields.
   name: Protobuf message type name
   json: JSON string representing the message
-```lua
-local protobuf = require('protobuf')
-local JSON = require('assets.JSON')
-local request = protobuf.encodeFromJSON('CMsgDOTAMatchmakingStatsRequest', JSON:encode({}))
-GC.SendMessage(request.binary, 7197, request.size)
-```
+  Пример кодирования см. в [Game Coordinator](GameCoordinator.md).
 protobuf.decodeToJSON(name: string, binary: userdata, size: integer) -> string
   Decodes a serialized protobuf message (from a raw pointer) into a JSON string.
   name: Protobuf message type name
   binary: Pointer to serialized protobuf data
-  size: Size of the serialized data in bytes
+  size: Size of the serialized data in bytes.
+  В примере `msg` получен из `OnGCMessage` после проверки типа сообщения.
 ```lua
-local response = protobuf.decodeToJSON('CMsgDOTAMatchmakingStatsResponse', msg.binary_buffer_recv, msg.size)
-Log.Write(response)
+local protobuf = require("protobuf")
+if not msg.binary_buffer_recv then return end
+local response = protobuf.decodeToJSON("CMsgDOTAMatchmakingStatsResponse", msg.binary_buffer_recv, msg.size)
 ```
 protobuf.decodeToJSONfromString(name: string, base64data: string) -> string
   Decodes a base64-encoded protobuf message into a JSON string.

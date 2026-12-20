@@ -8,24 +8,16 @@ NetChannel.GetAvgLatency([flow: Enum.Flow = Enum.Flow.FLOW_OUTGOING]) -> number
   Returns the average latency/ping of the net channel in seconds.
   flow: flow to get average latency of
 NetChannel.SendNetMessage(name: string, json: string) -> boolean
-  ! You can repeat the same message from OnSendNetMessage if you want to know the format of the message.
-  Sends a protobuff message to the game server. List of messages,
+  Sends a protobuf message to the game server.
   name: name of the net message
   json: json of the net message
+  В [CDOTAClientMsg_RollDice](https://github.com/SteamDatabase/GameTracking-Dota2/blob/master/Protobufs/dota_clientmessages.proto#L395) поля `channel_type`, `roll_min`, `roll_max` имеют тип uint32 и номера 1, 2, 3 соответственно. Канал 11 соответствует общему чату.
 ```lua
--- send_netmsg.lua
--- import json encoder
-local JSON = require('assets.JSON');
+local JSON = require('assets.JSON')
 
--- https://github.com/SteamDatabase/GameTracking-Dota2/blob/master/Protobufs/dota_clientmessages.proto#L395
--- message CDOTAClientMsg_RollDice {
--- 	optional uint32 channel_type = 1;
--- 	optional uint32 roll_min = 2;
--- 	optional uint32 roll_max = 3;
--- }
 NetChannel.SendNetMessage("CDOTAClientMsg_RollDice", JSON:encode({
-    channel_type = 11, -- 11 - all chat
-    roll_min = 11,
-    roll_max = 222
-}));
+	channel_type = 11,
+	roll_min = 11,
+	roll_max = 222
+}))
 ```

@@ -5,7 +5,7 @@ ConVar.Find(name: string) -> CConVar|nil
   Returns the found ConVar.
 ```lua
 local convar = ConVar.Find("dota_camera_distance")
-local camera_distance = ConVar.GetFloat(convar)
+local camera_distance = convar and ConVar.GetFloat(convar)
 ```
 ConVar.GetString(convar: CConVar) -> string
   Returns string value of the Convar

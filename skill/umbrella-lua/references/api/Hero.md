@@ -42,7 +42,8 @@ Hero.GetReplicatingOtherHeroModel(hero: CHero) -> CHero|nil
   If the hero is an illusion, Arc's copy, Meepo clone, etc. returns the original hero, otherwise returns nil.
 Hero.TalentIsLearned(hero: CHero, talent: Enum.TalentTypes) -> boolean
   Returns true if talent is learned.
-```lua
+  Пары талантов по уровням, начиная с верхнего ряда.
+```text
 TALENT_8 <=> TALENT_7
 TALENT_6 <=> TALENT_5
 TALENT_4 <=> TALENT_3

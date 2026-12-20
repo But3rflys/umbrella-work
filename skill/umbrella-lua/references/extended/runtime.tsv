@@ -1,0 +1,136 @@
+kq7v/Umbrella-API	b768e793e7038574dce91313f58283147c3fa3c8	135
+type	BindingNeeds	runtime/Builder.lua:4
+field	BindingNeeds.cells: table	runtime/Builder.lua:5
+field	BindingNeeds.apis: table	runtime/Builder.lua:6
+field	BindingNeeds.external_closures: table	runtime/Builder.lua:7
+field	BindingNeeds.factories_without_captured_closure: table	runtime/Builder.lua:8
+type	BindingOptions	runtime/Builder.lua:12
+field	BindingOptions.cells: table	runtime/Builder.lua:13
+field	BindingOptions.apis: table	runtime/Builder.lua:14
+field	BindingOptions.external_closures?: table	runtime/Builder.lua:15
+type	BindingResult	runtime/Builder.lua:19
+field	BindingResult.closures: table	runtime/Builder.lua:20
+field	BindingResult.contexts: table	runtime/Builder.lua:21
+field	BindingResult.cells: table	runtime/Builder.lua:22
+field	BindingResult.factories_without_captured_closure: table	runtime/Builder.lua:23
+type	Builder	runtime/Builder.lua:27
+function	Builder.bind(modules: RecoveredModule[], options: BindingOptions) -> BindingResult	runtime/Builder.lua:37
+function	Builder.cell(value: any) -> RecoveredCell	runtime/Builder.lua:44
+function	Builder.requirements(modules: RecoveredModule[]) -> BindingNeeds	runtime/Builder.lua:52
+type	RecoveredCell	runtime/Builder.lua:55
+field	RecoveredCell.value: any	runtime/Builder.lua:56
+type	RecoveredModule	runtime/Builder.lua:60
+field	RecoveredModule.group: string	runtime/Builder.lua:61
+field	RecoveredModule.factories: table	runtime/Builder.lua:62
+field	RecoveredModule.closures: table	runtime/Builder.lua:63
+field	RecoveredModule.imports: table	runtime/Builder.lua:64
+field	RecoveredModule.function_cells: table	runtime/Builder.lua:65
+field	RecoveredModule.names: table	runtime/Builder.lua:66
+module	fuzz	runtime/fuzz.lua:5
+function	fuzz.partial_ratio(s1: string, s2: string, [processor: function|nil], [score_cutoff: number]) -> number	runtime/fuzz.lua:18
+function	fuzz.partial_token_ratio(s1: string, s2: string, [processor: function|nil], [score_cutoff: number]) -> number	runtime/fuzz.lua:28
+function	fuzz.partial_token_set_ratio(s1: string, s2: string, [processor: function|nil], [score_cutoff: number]) -> number	runtime/fuzz.lua:38
+function	fuzz.partial_token_sort_ratio(s1: string, s2: string, [processor: function|nil], [score_cutoff: number]) -> number	runtime/fuzz.lua:48
+function	fuzz.QRatio(s1: string, s2: string, [processor: function|nil], [score_cutoff: number]) -> number	runtime/fuzz.lua:58
+function	fuzz.ratio(s1: string, s2: string, [processor: function|nil], [score_cutoff: number]) -> number	runtime/fuzz.lua:68
+function	fuzz.token_ratio(s1: string, s2: string, [processor: function|nil], [score_cutoff: number]) -> number	runtime/fuzz.lua:78
+function	fuzz.token_set_ratio(s1: string, s2: string, [processor: function|nil], [score_cutoff: number]) -> number	runtime/fuzz.lua:88
+function	fuzz.token_sort_ratio(s1: string, s2: string, [processor: function|nil], [score_cutoff: number]) -> number	runtime/fuzz.lua:98
+function	fuzz.WRatio(s1: string, s2: string, [processor: function|nil], [score_cutoff: number]) -> number	runtime/fuzz.lua:108
+module	fuzz.distance	runtime/fuzz.lua:111
+module	fuzz.utils	runtime/fuzz.lua:117
+function	fuzz.utils.default_process(sentence: string) -> string	runtime/fuzz.lua:125
+function	fuzz.utils.token_sort_ratio_with_partial(s1: string, s2: string, [processor: function|nil], [score_cutoff: number], [score_cutoff_partial: number], [partial_weight: number]) -> number	runtime/fuzz.lua:137
+module	fuzz.distance.indel	runtime/fuzz.lua:140
+function	fuzz.distance.indel._block_distance(block: any, s1: string, s2: string, [score_cutoff: number]) -> number	runtime/fuzz.lua:151
+function	fuzz.distance.indel._block_normalized_distance(block: any, s1: string, s2: string, [score_cutoff: number]) -> number	runtime/fuzz.lua:161
+function	fuzz.distance.indel._block_normalized_similarity(block: any, s1: string, s2: string, [score_cutoff: number]) -> number	runtime/fuzz.lua:171
+function	fuzz.distance.indel.distance(s1: string, s2: string, [processor: function|nil], [score_cutoff: number]) -> number	runtime/fuzz.lua:181
+function	fuzz.distance.indel.normalized_distance(s1: string, s2: string, [processor: function|nil], [score_cutoff: number]) -> number	runtime/fuzz.lua:191
+function	fuzz.distance.indel.normalized_similarity(s1: string, s2: string, [processor: function|nil], [score_cutoff: number]) -> number	runtime/fuzz.lua:201
+function	fuzz.distance.indel.similarity(s1: string, s2: string, [processor: function|nil], [score_cutoff: number]) -> number	runtime/fuzz.lua:211
+module	fuzz.distance.lcsseq	runtime/fuzz.lua:214
+function	fuzz.distance.lcsseq._block_similarity(block: any, s1: string, s2: string, [score_cutoff: number]) -> number	runtime/fuzz.lua:225
+function	fuzz.distance.lcsseq.distance(s1: string, s2: string, [processor: function|nil], [score_cutoff: number]) -> number	runtime/fuzz.lua:235
+function	fuzz.distance.lcsseq.normalized_distance(s1: string, s2: string, [processor: function|nil], [score_cutoff: number]) -> number	runtime/fuzz.lua:245
+function	fuzz.distance.lcsseq.normalized_similarity(s1: string, s2: string, [processor: function|nil], [score_cutoff: number]) -> number	runtime/fuzz.lua:255
+function	fuzz.distance.lcsseq.similarity(s1: string, s2: string, [processor: function|nil], [score_cutoff: number]) -> number	runtime/fuzz.lua:265
+function	math.angle_between(vec1: Vector, vec2: Vector, [need_sign: boolean]) -> number	runtime/math_ext.lua:10
+function	math.atan2(y: number, x: number) -> number	runtime/math_ext.lua:18
+function	math.clamp(value: number, min: number, max: number) -> number	runtime/math_ext.lua:27
+function	math.get_lines_intersect(a1: any, a2: any, b1: any, b2: any) -> Vector|nil	runtime/math_ext.lua:37
+function	math.get_vector_projection(vec: Vector, v_start: Vector, v_end: Vector, extend: boolean) -> Vector	runtime/math_ext.lua:47
+function	math.is_circle_intersected_by_line(circle_center: Vector, circle_radius: number, line_start: Vector, line_end: Vector) -> boolean	runtime/math_ext.lua:57
+function	math.isfinite(x: number) -> boolean	runtime/math_ext.lua:64
+function	math.isinf(x: number) -> boolean	runtime/math_ext.lua:71
+function	math.isnan(x: number) -> boolean	runtime/math_ext.lua:78
+function	math.lerp(a: number, b: number, t: number) -> number	runtime/math_ext.lua:87
+function	math.lib_clamp(value: number, min: number, max: number) -> number	runtime/math_ext.lua:96
+function	math.lib_round(what: number, step: number) -> number	runtime/math_ext.lua:104
+function	math.normalize_angle(angle: number, [need_sign: boolean]) -> number	runtime/math_ext.lua:112
+function	math.pow(base: number, exponent: number) -> number	runtime/math_ext.lua:120
+function	math.rectangles_intersect(rect1: table, rect2: table) -> boolean	runtime/math_ext.lua:128
+function	math.round(value: number, [number_of_digits: number]) -> number	runtime/math_ext.lua:136
+function	math.to_percent(value: number, max_value: number) -> number	runtime/math_ext.lua:144
+function	math.weighted_average(a: number, b: number, weight_a: number, weight_b: number) -> number	runtime/math_ext.lua:154
+module	pathlib	runtime/pathlib.lua:4
+function	pathlib.abspath(p: string) -> string	runtime/pathlib.lua:12
+function	pathlib.basename(p: string) -> string	runtime/pathlib.lua:19
+function	pathlib.commonpath(...: any) -> string	runtime/pathlib.lua:26
+function	pathlib.commonprefix(...: any) -> string	runtime/pathlib.lua:33
+function	pathlib.dirname(p: string) -> string	runtime/pathlib.lua:40
+function	pathlib.exists(p: string) -> boolean	runtime/pathlib.lua:47
+function	pathlib.isabs(s: string) -> boolean	runtime/pathlib.lua:54
+function	pathlib.isdir(p: string) -> boolean	runtime/pathlib.lua:61
+function	pathlib.isfile(p: string) -> boolean	runtime/pathlib.lua:68
+function	pathlib.join(path: string, ...: any) -> string	runtime/pathlib.lua:76
+function	pathlib.listdir(p: string) -> table	runtime/pathlib.lua:83
+function	pathlib.normcase(s: string) -> string	runtime/pathlib.lua:90
+function	pathlib.normpath(p: string) -> string	runtime/pathlib.lua:97
+function	pathlib.relpath(path: string, start: string) -> string	runtime/pathlib.lua:105
+function	pathlib.split(p: string) -> string, string	runtime/pathlib.lua:113
+function	pathlib.splitdrive(p: string) -> string, string	runtime/pathlib.lua:121
+function	pathlib.splitext(p: string) -> string, string	runtime/pathlib.lua:129
+function	pathlib.splitpath(p: string) -> table	runtime/pathlib.lua:136
+function	pathlib.splitroot(p: string) -> string, string, string	runtime/pathlib.lua:145
+function	pathlib.walk(p: string) -> table	runtime/pathlib.lua:152
+function	string.capitalize(str: string, [every: boolean]) -> string	runtime/string_ext.lua:9
+function	string.endswith(str: string, value: string, start: any, end_: any) -> boolean	runtime/string_ext.lua:19
+function	string.fromhex(str: string) -> string	runtime/string_ext.lua:26
+function	string.lstrip(str: string, characters: string) -> string	runtime/string_ext.lua:34
+function	string.parse_js_comments(js_code: string) -> table	runtime/string_ext.lua:41
+function	string.rfind(str: string, value: string, start: any, end_: any) -> integer	runtime/string_ext.lua:51
+function	string.rstrip(str: string, characters: string) -> string	runtime/string_ext.lua:59
+function	string.split(str: string, sep: string, [maxsplit: integer], [patterned: boolean]) -> string[]	runtime/string_ext.lua:69
+function	string.startswith(str: string, value: string, start: any, end_: any) -> boolean	runtime/string_ext.lua:79
+function	string.strip(str: string, characters: string) -> string	runtime/string_ext.lua:87
+function	string.tohex(str: string) -> string	runtime/string_ext.lua:94
+function	table.all(t: table, func: function) -> boolean	runtime/table_ext.lua:9
+function	table.any(t: table, func: function) -> boolean	runtime/table_ext.lua:17
+function	table.clear(t: table)	runtime/table_ext.lua:23
+function	table.clear_i(t: table)	runtime/table_ext.lua:29
+function	table.copy(orig: any) -> any	runtime/table_ext.lua:43
+function	table.copy_shallow(orig: table, [ignore_mt: boolean]) -> table	runtime/table_ext.lua:51
+function	table.diff(left: table, right: table) -> table	runtime/table_ext.lua:75
+function	table.equals(t1: table, t2: table, [ignore_mt: boolean]) -> boolean	runtime/table_ext.lua:84
+function	table.equals_i(t1: table, t2: table) -> boolean	runtime/table_ext.lua:92
+function	table.filter(t: table, func: function) -> table	runtime/table_ext.lua:108
+function	table.find(t: table, el_or_func: function) -> any	runtime/table_ext.lua:124
+function	table.find_index(t: table, func: function) -> any	runtime/table_ext.lua:132
+function	table.is_empty(t: table) -> boolean	runtime/table_ext.lua:139
+function	table.keys(t: table) -> table	runtime/table_ext.lua:160
+function	table.kv_swap(t: table, [flag: boolean]) -> table	runtime/table_ext.lua:168
+function	table.length(t: table) -> integer	runtime/table_ext.lua:190
+function	table.map(t: table, func: function) -> table	runtime/table_ext.lua:206
+function	table.merge(first: table, ...: table) -> table	runtime/table_ext.lua:222
+function	table.merge_hm(first: table, ...: table) -> table	runtime/table_ext.lua:230
+function	table.remove_element(t: table, element: any) -> integer|nil	runtime/table_ext.lua:246
+function	table.reverse(list: table) -> table	runtime/table_ext.lua:268
+function	table.set_difference(s: table, ...: any) -> table	runtime/table_ext.lua:276
+function	table.set_intersection(...: any) -> table	runtime/table_ext.lua:283
+function	table.sorted(t: table, [less: function]) -> table	runtime/table_ext.lua:299
+function	table.sum(t: table) -> number	runtime/table_ext.lua:306
+function	table.values(t: table) -> table	runtime/table_ext.lua:320
+function	utf8.is_alnum(cp: integer) -> boolean	runtime/utf8_ext.lua:8
+function	utf8.sub(s: string, i: integer, j: integer) -> string	runtime/utf8_ext.lua:17
+function	utf8.to_lower(cp: integer) -> integer	runtime/utf8_ext.lua:24

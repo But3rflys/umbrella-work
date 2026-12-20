@@ -1,9 +1,11 @@
 using System;
 using System.Collections.Generic;
+using System.Globalization;
 using System.IO;
 using System.Linq;
 using System.Text;
 using System.Text.RegularExpressions;
+using System.Web.Script.Serialization;
 
 namespace LuaTool
 {
@@ -16,96 +18,34 @@ namespace LuaTool
         }
     }
 
-    public static class Json
+    static class GameJson
     {
-        public static object Parse(string s)
+        public static JsonObject Read(string path)
         {
-            int i = 0;
-            return Value(s, ref i);
-        }
-
-        static void Skip(string s, ref int i)
-        {
-            while (i < s.Length && char.IsWhiteSpace(s[i])) i++;
-        }
-
-        static object Value(string s, ref int i)
-        {
-            Skip(s, ref i);
-            if (i >= s.Length) throw new FormatException("unexpected end of json");
-            char c = s[i];
-            if (c == '{') return Obj(s, ref i);
-            if (c == '[') return Arr(s, ref i);
-            if (c == '"') return Str(s, ref i);
-            int start = i;
-            while (i < s.Length && ",}] \t\r\n".IndexOf(s[i]) < 0) i++;
-            string word = s.Substring(start, i - start);
-            if (word == "null") return null;
-            return word;
-        }
-
-        static JsonObject Obj(string s, ref int i)
-        {
-            JsonObject o = new JsonObject();
-            i++;
-            Skip(s, ref i);
-            if (i < s.Length && s[i] == '}') { i++; return o; }
-            while (i < s.Length)
+            var parser = new JavaScriptSerializer { MaxJsonLength = int.MaxValue };
+            try
             {
-                Skip(s, ref i);
-                string key = Str(s, ref i);
-                Skip(s, ref i);
-                if (i >= s.Length || s[i] != ':') throw new FormatException("expected ':' at " + i);
-                i++;
-                o.Add(new KeyValuePair<string, object>(key, Value(s, ref i)));
-                Skip(s, ref i);
-                if (i < s.Length && s[i] == ',') { i++; continue; }
-                if (i < s.Length && s[i] == '}') { i++; return o; }
-                throw new FormatException("expected ',' or '}' at " + i);
+                object raw = parser.DeserializeObject(File.ReadAllText(path, Encoding.UTF8));
+                JsonObject result = ConvertValue(raw) as JsonObject;
+                if (result == null) throw new FormatException("Expected an object");
+                return result;
             }
-            throw new FormatException("unterminated object");
+            catch (Exception ex)
+            {
+                if (!(ex is ArgumentException || ex is InvalidOperationException || ex is FormatException)) throw;
+                throw new FormatException(path + ": " + ex.Message, ex);
+            }
         }
 
-        static List<object> Arr(string s, ref int i)
+        static object ConvertValue(object value)
         {
-            List<object> a = new List<object>();
-            i++;
-            Skip(s, ref i);
-            if (i < s.Length && s[i] == ']') { i++; return a; }
-            while (i < s.Length)
-            {
-                a.Add(Value(s, ref i));
-                Skip(s, ref i);
-                if (i < s.Length && s[i] == ',') { i++; continue; }
-                if (i < s.Length && s[i] == ']') { i++; return a; }
-                throw new FormatException("expected ',' or ']' at " + i);
-            }
-            throw new FormatException("unterminated array");
-        }
-
-        static string Str(string s, ref int i)
-        {
-            if (s[i] != '"') throw new FormatException("expected string at " + i);
-            i++;
-            StringBuilder sb = new StringBuilder();
-            while (i < s.Length && s[i] != '"')
-            {
-                char c = s[i++];
-                if (c != '\\') { sb.Append(c); continue; }
-                char e = s[i++];
-                switch (e)
-                {
-                    case 'n': sb.Append('\n'); break;
-                    case 't': sb.Append('\t'); break;
-                    case 'r': sb.Append('\r'); break;
-                    case 'b': sb.Append('\b'); break;
-                    case 'f': sb.Append('\f'); break;
-                    case 'u': sb.Append((char)Convert.ToInt32(s.Substring(i, 4), 16)); i += 4; break;
-                    default: sb.Append(e); break;
-                }
-            }
-            i++;
-            return sb.ToString();
+            var map = value as IDictionary<string, object>;
+            if (map == null)
+                return value == null || value is Array ? null : Convert.ToString(value, CultureInfo.InvariantCulture);
+            JsonObject result = new JsonObject();
+            foreach (var item in map)
+                result.Add(new KeyValuePair<string, object>(item.Key, ConvertValue(item.Value)));
+            return result;
         }
     }
 
@@ -116,7 +56,7 @@ namespace LuaTool
             "luatool data item <name>      item\n" +
             "luatool data unit <name>      unit or hero: abilities and stats\n" +
             "luatool data find <text>      names that contain the text\n" +
-            "  --data <dir>                cheat folder or its assets/data (found from the current folder otherwise)";
+            "  --root <dir> or --data <dir>   Umbrella root or game JSON directory";
 
         static readonly Regex Noise = new Regex(
             "^(Model|ModelScale|VersusScale|LoadoutScale|SpectatorLoadoutScale|SoundSet|IdleExpression|PickSound|BanSound|" +
@@ -130,18 +70,25 @@ namespace LuaTool
         sealed class Source
         {
             public string File;
-            public string Root;
             public string Kind;
             public JsonObject Entries;
         }
 
         public static int Run(string[] args)
         {
-            string dirArg = null;
+            string dirArg = null, root = null;
             List<string> rest = new List<string>();
             for (int i = 1; i < args.Length; i++)
             {
-                if (args[i] == "--data" && i + 1 < args.Length) { dirArg = args[++i]; continue; }
+                if (args[i] == "--data" || args[i] == "--root")
+                {
+                    if (dirArg != null || root != null) throw new ArgumentException("Choose one data location.");
+                    if (i + 1 >= args.Length || string.IsNullOrWhiteSpace(args[i + 1]) || args[i + 1].StartsWith("--"))
+                        throw new ArgumentException("Missing directory for " + args[i]);
+                    if (args[i] == "--root") root = args[++i]; else dirArg = args[++i];
+                    continue;
+                }
+                if (args[i].StartsWith("--")) throw new ArgumentException("Unexpected option: " + args[i]);
                 rest.Add(args[i]);
             }
             if (rest.Count < 2)
@@ -151,26 +98,26 @@ namespace LuaTool
             }
             string kind = rest[0].ToLowerInvariant();
             string name = string.Join(" ", rest.Skip(1).ToArray()).Trim();
-            string dir = FindDir(dirArg);
+            if (kind == "hero") kind = "unit";
+            if (name.Length == 0 || !new[] { "ability", "item", "unit", "find" }.Contains(kind))
+                throw new ArgumentException(Usage);
+            string dir = Resolve(Directory.GetCurrentDirectory(), root, dirArg);
             if (dir == null)
             {
-                Console.WriteLine("DATA not found: run from the Umbrella scripts folder or pass --data <cheat folder>");
-                return 1;
+                Console.WriteLine("DATA not found. Use locate or --data DIR.");
+                return 2;
             }
 
             List<Source> sources = new List<Source>();
             if (kind == "ability" || kind == "find") { Load(sources, dir, "npc_abilities.json", "DOTAAbilities", "ability"); }
             if (kind == "ability" || kind == "item" || kind == "find") { Load(sources, dir, "items.json", "DOTAAbilities", "item"); }
-            if (kind == "unit" || kind == "hero" || kind == "find")
+            if (kind == "unit" || kind == "find")
             {
                 Load(sources, dir, "npc_heroes.json", "DOTAHeroes", "hero");
                 Load(sources, dir, "npc_units.json", "DOTAUnits", "unit");
             }
             if (sources.Count == 0)
-            {
-                Console.WriteLine(Usage);
-                return 2;
-            }
+                throw new FileNotFoundException("Missing " + kind + " data in " + dir + ". Run doctor to check game data.");
 
             if (kind == "find")
             {
@@ -181,7 +128,7 @@ namespace LuaTool
                         if (e.Value is JsonObject && e.Key.ToLowerInvariant().Contains(needle)) hits.Add(src.Kind + " " + e.Key);
                 Console.WriteLine("FOUND " + hits.Count + " names with '" + name + "'" + (hits.Count > 60 ? ", first 60" : ""));
                 foreach (string h in hits.Take(60)) Console.WriteLine(h);
-                return 0;
+                return hits.Count == 0 ? 1 : 0;
             }
 
             foreach (Source src in sources)
@@ -205,7 +152,7 @@ namespace LuaTool
             string suggest = Api.Suggest(name, names);
             if (suggest != null && !close.Contains(suggest)) close.Insert(0, suggest);
             Console.WriteLine("NOT FOUND: " + name + (close.Count > 0 ? ". Close names: " + string.Join(", ", close.ToArray()) : ". Try: luatool data find <part of the name>"));
-            return 0;
+            return 1;
         }
 
         public sealed class Index
@@ -214,11 +161,12 @@ namespace LuaTool
             public readonly HashSet<string> Items = new HashSet<string>();
             public readonly HashSet<string> Units = new HashSet<string>();
             public readonly HashSet<string> Special = new HashSet<string>();
+            public readonly Dictionary<string, HashSet<string>> ByOwner = new Dictionary<string, HashSet<string>>();
+            public readonly HashSet<string> Loaded = new HashSet<string>();
         }
 
-        public static Index LoadIndex(string startDir)
+        public static Index LoadIndex(string dir)
         {
-            string dir = Probe(startDir, true);
             if (dir == null) return null;
             Index index = new Index();
             List<Source> sources = new List<Source>();
@@ -228,6 +176,7 @@ namespace LuaTool
             Load(sources, dir, "npc_units.json", "DOTAUnits", "unit");
             foreach (Source src in sources)
             {
+                index.Loaded.Add(src.Kind);
                 foreach (KeyValuePair<string, object> e in src.Entries)
                 {
                     JsonObject entry = e.Value as JsonObject;
@@ -236,38 +185,44 @@ namespace LuaTool
                     else if (src.Kind == "item") index.Items.Add(e.Key);
                     else index.Units.Add(e.Key);
                     JsonObject values = entry.Get("AbilityValues") as JsonObject;
-                    if (values != null) foreach (KeyValuePair<string, object> v in values) index.Special.Add(v.Key);
+                    if (src.Kind != "item" && src.Kind != "ability") continue;
+                    HashSet<string> keys = new HashSet<string>();
+                    if (values != null) foreach (var v in values) keys.Add(v.Key);
+                    index.ByOwner[e.Key] = keys;
+                    index.Special.UnionWith(keys);
                 }
             }
-            return index.Abilities.Count > 0 ? index : null;
+            return index;
         }
 
-        static string FindDir(string explicitDir)
+        internal static string Resolve(string start, string root, string explicitData)
         {
-            return explicitDir != null ? Probe(Path.GetFullPath(explicitDir), false) : Probe(Directory.GetCurrentDirectory(), true);
-        }
-
-        static string Probe(string start, bool walkUp)
-        {
-            string dir = start;
-            for (int up = 0; up < 5 && dir != null; up++)
+            if (root != null) return Installation.Data(Installation.Resolve(start, root, true));
+            if (explicitData != null)
             {
-                if (File.Exists(Path.Combine(dir, "npc_abilities.json"))) return dir;
-                string nested = Path.Combine(dir, "assets", "data");
-                if (File.Exists(Path.Combine(nested, "npc_abilities.json"))) return nested;
-                if (!walkUp) break;
-                dir = Path.GetDirectoryName(dir);
+                string abs = Path.GetFullPath(explicitData);
+                foreach (string dir in new[] { abs, Installation.Data(abs) })
+                    if (File.Exists(Path.Combine(dir, "npc_abilities.json"))) return dir;
+                throw new DirectoryNotFoundException("No npc_abilities.json at " + abs + " or its assets/data.");
             }
-            return null;
+            foreach (string parent in Installation.Parents(start))
+            {
+                if (File.Exists(Path.Combine(parent, "npc_abilities.json"))) return parent;
+                string nested = Installation.Data(parent);
+                if (File.Exists(Path.Combine(nested, "npc_abilities.json"))) return nested;
+            }
+            string found = Installation.Resolve(start, null, false);
+            return found == null ? null : Installation.Data(found);
         }
 
         static void Load(List<Source> sources, string dir, string file, string root, string kind)
         {
             string path = Path.Combine(dir, file);
             if (!File.Exists(path)) return;
-            JsonObject top = Json.Parse(File.ReadAllText(path, Encoding.UTF8)) as JsonObject;
+            JsonObject top = GameJson.Read(path);
             JsonObject entries = top != null ? top.Get(root) as JsonObject : null;
-            if (entries != null) sources.Add(new Source { File = file, Root = root, Kind = kind, Entries = entries });
+            if (entries == null) throw new FormatException(path + ": missing object " + root);
+            sources.Add(new Source { File = file, Kind = kind, Entries = entries });
         }
 
         static void Print(JsonObject obj, string indent, List<string> lines, string kind)
@@ -314,7 +269,7 @@ namespace LuaTool
         {
             string path = Path.Combine(dir, "neutral_items.json");
             if (!File.Exists(path)) return;
-            JsonObject top = Json.Parse(File.ReadAllText(path, Encoding.UTF8)) as JsonObject;
+            JsonObject top = GameJson.Read(path);
             JsonObject neutral = top != null ? top.Get("neutral_items") as JsonObject : null;
             JsonObject tiers = neutral != null ? neutral.Get("neutral_tiers") as JsonObject : null;
             if (tiers == null) return;

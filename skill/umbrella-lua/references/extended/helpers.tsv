@@ -1,0 +1,732 @@
+kq7v/Umbrella-API	b768e793e7038574dce91313f58283147c3fa3c8	731
+module	XHelpers	helpers/XHelpers.lua:4
+field	XHelpers.is_serverside: boolean	helpers/XHelpers.lua:37
+field	XHelpers.XRune: any	helpers/XHelpers.lua:38
+function	XHelpers.AddModule(name: string, module: table)	helpers/XHelpers.lua:46
+function	XHelpers.AddScript(name: string, script: table) -> table	helpers/XHelpers.lua:54
+deprecated	XHelpers.BaseScript(script: table) -> table	helpers/XHelpers.lua:61	XHelpers.WrapCallbacks
+function	XHelpers.EmitCallback(callback_name: string, ...: any) -> any	helpers/XHelpers.lua:70
+function	XHelpers.GetBuildInfo() -> table	helpers/XHelpers.lua:76
+function	XHelpers.GetCallbacks(script: table) -> table	helpers/XHelpers.lua:83
+function	XHelpers.GetModule(module_name: string) -> table|nil	helpers/XHelpers.lua:90
+function	XHelpers.GetModuleList() -> table	helpers/XHelpers.lua:96
+function	XHelpers.GetScript(script_name: string) -> table|nil	helpers/XHelpers.lua:103
+function	XHelpers.GetScriptList() -> table	helpers/XHelpers.lua:109
+function	XHelpers.IsBetaOrOverride() -> boolean	helpers/XHelpers.lua:115
+function	XHelpers.IsClientSide() -> boolean	helpers/XHelpers.lua:121
+function	XHelpers.IsDev() -> boolean	helpers/XHelpers.lua:127
+function	XHelpers.IsFirstLoad() -> boolean	helpers/XHelpers.lua:133
+function	XHelpers.UpdateTick() -> any	helpers/XHelpers.lua:139
+function	XHelpers.WrapCallbacks(script: table, [name: string]) -> table	helpers/XHelpers.lua:147
+module	XHelpers.JSON	helpers/XHelpers/JSON.lua:4
+function	XHelpers.JSON:decode(text: string) -> any	helpers/XHelpers/JSON.lua:13
+function	XHelpers.JSON:encode(value: any) -> string	helpers/XHelpers/JSON.lua:21
+module	XHelpers.Timers	helpers/XHelpers/Timers.lua:4
+function	XHelpers.Timers:CreateTimer(callback: function|number|table, [args: any], [context: any]) -> integer	helpers/XHelpers/Timers.lua:19
+overload	XHelpers.Timers:CreateTimer(delay: number, fn: function, [context: any]) -> integer	helpers/XHelpers/Timers.lua:11
+overload	XHelpers.Timers:CreateTimer(fn: function) -> integer	helpers/XHelpers/Timers.lua:12
+overload	XHelpers.Timers:CreateTimer(options: table) -> integer	helpers/XHelpers/Timers.lua:13
+function	XHelpers.Timers:GetRemainingTime(id: integer) -> number	helpers/XHelpers/Timers.lua:27
+function	XHelpers.Timers:HandleEventError(id: integer, event: any, err: any)	helpers/XHelpers/Timers.lua:36
+function	XHelpers.Timers:RemoveTimer(id: integer)	helpers/XHelpers/Timers.lua:43
+function	XHelpers.Timers:RemoveTimers([killAll: boolean])	helpers/XHelpers/Timers.lua:50
+function	XHelpers.Timers:Think()	helpers/XHelpers/Timers.lua:56
+module	XHelpers.XAbility	helpers/XHelpers/XAbility.lua:4
+function	XHelpers.XAbility:CanBeCrafted(ability: userdata) -> boolean	helpers/XHelpers/XAbility.lua:28
+function	XHelpers.XAbility:CanCastOnDebuffImmune(ability: userdata, ctx: table) -> boolean	helpers/XHelpers/XAbility.lua:37
+function	XHelpers.XAbility:Cast(ability: userdata, [target: userdata|Vector], [queue: boolean], [showeffects: boolean], [pushtocallback: boolean], [executefast: boolean], [forceminimap: boolean], [order_identifier: string]) -> any	helpers/XHelpers/XAbility.lua:52
+function	XHelpers.XAbility:Craft(ability: userdata, callback: function, context: any) -> any	helpers/XHelpers/XAbility.lua:62
+function	XHelpers.XAbility:DisableIgnoresStatusResistance(ability: userdata, ctx: table) -> boolean	helpers/XHelpers/XAbility.lua:71
+function	XHelpers.XAbility:ExecuteAbility(ability: userdata, is_quickcast: boolean, caster: userdata)	helpers/XHelpers/XAbility.lua:80
+function	XHelpers.XAbility:GetAOERadius(ability: userdata, ctx: table) -> number	helpers/XHelpers/XAbility.lua:89
+function	XHelpers.XAbility:GetBashDuration(ability: userdata, ctx: table) -> number	helpers/XHelpers/XAbility.lua:98
+function	XHelpers.XAbility:GetChargeRestoreTime(ability: userdata, level: integer) -> number	helpers/XHelpers/XAbility.lua:107
+function	XHelpers.XAbility:GetCooldownTime(ability: userdata, level: integer) -> number	helpers/XHelpers/XAbility.lua:116
+function	XHelpers.XAbility:GetDisableDuration(ability: userdata, ctx: table) -> number	helpers/XHelpers/XAbility.lua:125
+function	XHelpers.XAbility:GetDisableDurationToTarget(ability: userdata, target: any, base_time: number, ctx: table) -> number, any	helpers/XHelpers/XAbility.lua:138
+function	XHelpers.XAbility:GetEffectiveCastRange(ability: userdata, ctx: table) -> number	helpers/XHelpers/XAbility.lua:147
+function	XHelpers.XAbility:GetEffectiveCooldown(ability: userdata) -> number	helpers/XHelpers/XAbility.lua:156
+function	XHelpers.XAbility:GetEndWidth(ability: userdata, ctx: table) -> number	helpers/XHelpers/XAbility.lua:165
+function	XHelpers.XAbility:GetEnemyDispelType(ability: userdata, ctx: table) -> any	helpers/XHelpers/XAbility.lua:174
+function	XHelpers.XAbility:GetFearDuration(ability: userdata, ctx: table) -> number	helpers/XHelpers/XAbility.lua:183
+function	XHelpers.XAbility:GetHexDuration(ability: userdata, ctx: table) -> number	helpers/XHelpers/XAbility.lua:192
+function	XHelpers.XAbility:GetImmunityType(ability: userdata) -> any	helpers/XHelpers/XAbility.lua:200
+function	XHelpers.XAbility:GetImpactDelay(ability: userdata, ctx: table) -> number	helpers/XHelpers/XAbility.lua:209
+function	XHelpers.XAbility:GetLinearProjectileAcceleration(ability: userdata, ctx: table) -> number	helpers/XHelpers/XAbility.lua:218
+function	XHelpers.XAbility:GetLinearProjectileLength(ability: userdata, ctx: table) -> number	helpers/XHelpers/XAbility.lua:227
+function	XHelpers.XAbility:GetLinearProjectileSpeed(ability: userdata, ctx: table) -> number	helpers/XHelpers/XAbility.lua:236
+function	XHelpers.XAbility:GetMaxCastRange(ability: userdata, ctx: table) -> number	helpers/XHelpers/XAbility.lua:245
+function	XHelpers.XAbility:GetMinCastRange(ability: userdata, ctx: table) -> number	helpers/XHelpers/XAbility.lua:254
+function	XHelpers.XAbility:GetMuteDuration(ability: userdata, ctx: table) -> number	helpers/XHelpers/XAbility.lua:263
+function	XHelpers.XAbility:GetNormalizedOrderTargets(order: UnitOrderData, last_seen: any, filter: any, unique: boolean, ctx: table) -> table	helpers/XHelpers/XAbility.lua:275
+function	XHelpers.XAbility:GetOnAttackSlow(ability: userdata, ctx: table) -> number	helpers/XHelpers/XAbility.lua:284
+function	XHelpers.XAbility:GetOnAttackSlowDuration(ability: userdata, ctx: table) -> number	helpers/XHelpers/XAbility.lua:293
+function	XHelpers.XAbility:GetProjectileHitPositionTime(ability: userdata, position: Vector, ctx: table) -> number|nil	helpers/XHelpers/XAbility.lua:303
+function	XHelpers.XAbility:GetProjectileHitTargetTime(ability: userdata, target: any, ctx: table) -> number|nil	helpers/XHelpers/XAbility.lua:313
+function	XHelpers.XAbility:GetRadius(ability: userdata, ctx: table) -> number	helpers/XHelpers/XAbility.lua:322
+function	XHelpers.XAbility:GetRootDuration(ability: userdata, ctx: table) -> number	helpers/XHelpers/XAbility.lua:331
+function	XHelpers.XAbility:GetSilenceDuration(ability: userdata, ctx: table) -> number	helpers/XHelpers/XAbility.lua:340
+function	XHelpers.XAbility:GetStartWidth(ability: userdata, ctx: table) -> number	helpers/XHelpers/XAbility.lua:349
+function	XHelpers.XAbility:GetStunDuration(ability: userdata, ctx: table) -> number	helpers/XHelpers/XAbility.lua:358
+function	XHelpers.XAbility:GetTauntDuration(ability: userdata, ctx: table) -> number	helpers/XHelpers/XAbility.lua:367
+function	XHelpers.XAbility:GetTimeToMove(ability: userdata, position: Vector, ctx: table) -> number	helpers/XHelpers/XAbility.lua:377
+function	XHelpers.XAbility:GetTrackingProjectileAcceleration(ability: userdata, ctx: table) -> number	helpers/XHelpers/XAbility.lua:386
+function	XHelpers.XAbility:GetTrackingProjectileSpeed(ability: userdata, ctx: table) -> number	helpers/XHelpers/XAbility.lua:395
+function	XHelpers.XAbility:GetTrueSightRadius(ability: userdata, ctx: table) -> number	helpers/XHelpers/XAbility.lua:404
+function	XHelpers.XAbility:GetVectorTargetOrder(ability: userdata) -> any	helpers/XHelpers/XAbility.lua:412
+function	XHelpers.XAbility:GetVectorTargetPosition(ability: userdata) -> any	helpers/XHelpers/XAbility.lua:420
+function	XHelpers.XAbility:GuessAOETargetFlags(ability: userdata) -> any	helpers/XHelpers/XAbility.lua:428
+function	XHelpers.XAbility:GuessAOETargetTeam(ability: userdata) -> any	helpers/XHelpers/XAbility.lua:436
+function	XHelpers.XAbility:GuessAOETargetTypes(ability: userdata) -> any	helpers/XHelpers/XAbility.lua:444
+function	XHelpers.XAbility:IgnoresSilence(ability: userdata) -> any	helpers/XHelpers/XAbility.lua:452
+function	XHelpers.XAbility:IgnoresStun(ability: userdata) -> any	helpers/XHelpers/XAbility.lua:460
+function	XHelpers.XAbility:IsChakraMagicCooldownReducable(ability: userdata) -> boolean	helpers/XHelpers/XAbility.lua:468
+function	XHelpers.XAbility:IsDoubleTapTargetToPosition(ability: userdata, ctx: table) -> boolean	helpers/XHelpers/XAbility.lua:477
+function	XHelpers.XAbility:IsMorphable(ability: userdata, ctx: table) -> boolean	helpers/XHelpers/XAbility.lua:486
+function	XHelpers.XAbility:IsRefreshable(ability: userdata, ctx: table) -> boolean	helpers/XHelpers/XAbility.lua:495
+function	XHelpers.XAbility:IsStealable(ability: userdata, ctx: table) -> boolean	helpers/XHelpers/XAbility.lua:504
+function	XHelpers.XAbility:IsTalent(ability: userdata) -> boolean	helpers/XHelpers/XAbility.lua:512
+function	XHelpers.XAbility:LinearProjectileDestroyesOnHit(ability: userdata, ctx: table) -> any	helpers/XHelpers/XAbility.lua:521
+function	XHelpers.XAbility:NormalizeCastOrder(order: UnitOrderData, ctx: table) -> any	helpers/XHelpers/XAbility.lua:530
+function	XHelpers.XAbility:PiercesBKB(ability: userdata, team_type: integer) -> boolean	helpers/XHelpers/XAbility.lua:539
+function	XHelpers.XAbility:RCanCastOnDebuffImmune(ability_name: string, level: integer, ctx: table) -> boolean	helpers/XHelpers/XAbility.lua:549
+function	XHelpers.XAbility:RCanTargetTeamType(target_team: any, team_type: integer) -> any	helpers/XHelpers/XAbility.lua:558
+function	XHelpers.XAbility:RCastBreaksInvisibility(ability_name: string, source: any, source_ability_name: string) -> boolean	helpers/XHelpers/XAbility.lua:568
+function	XHelpers.XAbility:RDisableIgnoresStatusResistance(ability_name: string, level: integer, ctx: table) -> any	helpers/XHelpers/XAbility.lua:578
+function	XHelpers.XAbility:RGetAbilityCastType(ability_name: string) -> any	helpers/XHelpers/XAbility.lua:586
+function	XHelpers.XAbility:RGetAOERadius(ability_name: string, level: integer, ctx: table) -> number	helpers/XHelpers/XAbility.lua:596
+function	XHelpers.XAbility:RGetAOERadiusRequirements(ability_name: string) -> any	helpers/XHelpers/XAbility.lua:604
+function	XHelpers.XAbility:RGetBashDuration(ability_name: string, level: integer, ctx: table) -> number	helpers/XHelpers/XAbility.lua:614
+function	XHelpers.XAbility:RGetBashRequirements(ability_name: string) -> any	helpers/XHelpers/XAbility.lua:622
+function	XHelpers.XAbility:RGetChargeRestoreTime(ability_name: string, caster: userdata, level: integer) -> number	helpers/XHelpers/XAbility.lua:632
+function	XHelpers.XAbility:RGetCooldownTime(ability_name: string, caster: userdata, level: integer) -> number	helpers/XHelpers/XAbility.lua:642
+function	XHelpers.XAbility:RGetDisableDuration(ability_name: string, level: integer, ctx: table) -> number	helpers/XHelpers/XAbility.lua:652
+function	XHelpers.XAbility:RGetDisableRequirements(ability_name: string) -> any	helpers/XHelpers/XAbility.lua:660
+function	XHelpers.XAbility:RGetEndWidth(ability_name: string, level: integer, ctx: table) -> number	helpers/XHelpers/XAbility.lua:670
+function	XHelpers.XAbility:RGetEnemyDispelType(ability_name: string, level: integer, ctx: table) -> any	helpers/XHelpers/XAbility.lua:680
+function	XHelpers.XAbility:RGetFearDuration(ability_name: string, level: integer, ctx: table) -> number	helpers/XHelpers/XAbility.lua:690
+function	XHelpers.XAbility:RGetFearRequirements(ability_name: string) -> any	helpers/XHelpers/XAbility.lua:698
+function	XHelpers.XAbility:RGetHexDuration(ability_name: string, level: integer, ctx: table) -> number	helpers/XHelpers/XAbility.lua:708
+function	XHelpers.XAbility:RGetHexRequirements(ability_name: string) -> any	helpers/XHelpers/XAbility.lua:716
+function	XHelpers.XAbility:RGetImmunityType(ability_name: string, level: integer, ctx: table) -> any	helpers/XHelpers/XAbility.lua:726
+function	XHelpers.XAbility:RGetImpactDelay(ability_name: string, level: integer, ctx: table) -> number	helpers/XHelpers/XAbility.lua:736
+function	XHelpers.XAbility:RGetLinearProjectileAcceleration(ability_name: string, level: integer, ctx: table) -> any	helpers/XHelpers/XAbility.lua:746
+function	XHelpers.XAbility:RGetLinearProjectileLength(ability_name: string, level: integer, ctx: table) -> number	helpers/XHelpers/XAbility.lua:756
+function	XHelpers.XAbility:RGetLinearProjectileSpeed(ability_name: string, level: integer, ctx: table) -> number	helpers/XHelpers/XAbility.lua:766
+function	XHelpers.XAbility:RGetMaxCastRange(ability_name: string, level: integer, ctx: table) -> number	helpers/XHelpers/XAbility.lua:776
+function	XHelpers.XAbility:RGetMinCastRange(ability_name: string, level: integer, ctx: table) -> number	helpers/XHelpers/XAbility.lua:786
+function	XHelpers.XAbility:RGetMuteDuration(ability_name: string, level: integer, ctx: table) -> number	helpers/XHelpers/XAbility.lua:796
+function	XHelpers.XAbility:RGetMuteRequirements(ability_name: string) -> any	helpers/XHelpers/XAbility.lua:804
+function	XHelpers.XAbility:RGetOnAttackSlow(ability_name: string, level: integer, ctx: table) -> number	helpers/XHelpers/XAbility.lua:814
+function	XHelpers.XAbility:RGetOnAttackSlowDuration(ability_name: string, level: integer, ctx: table) -> number	helpers/XHelpers/XAbility.lua:824
+function	XHelpers.XAbility:RGetOnAttackSlowDurationsRequirements(ability_name: string) -> any	helpers/XHelpers/XAbility.lua:832
+function	XHelpers.XAbility:RGetOnAttackSlowRequirements(ability_name: string) -> any	helpers/XHelpers/XAbility.lua:840
+function	XHelpers.XAbility:RGetRadius(ability_name: string, level: integer, ctx: table) -> number	helpers/XHelpers/XAbility.lua:850
+function	XHelpers.XAbility:RGetRequirementsForSpecial(table_name: string, ability_name: string) -> any	helpers/XHelpers/XAbility.lua:859
+function	XHelpers.XAbility:RGetRootDuration(ability_name: string, level: integer, ctx: table) -> number	helpers/XHelpers/XAbility.lua:869
+function	XHelpers.XAbility:RGetRootRequirements(ability_name: string) -> any	helpers/XHelpers/XAbility.lua:877
+function	XHelpers.XAbility:RGetSilenceDuration(ability_name: string, level: integer, ctx: table) -> number	helpers/XHelpers/XAbility.lua:887
+function	XHelpers.XAbility:RGetSilenceRequirements(ability_name: string) -> any	helpers/XHelpers/XAbility.lua:895
+function	XHelpers.XAbility:RGetStackCooldownModifier(ability_name: string) -> any	helpers/XHelpers/XAbility.lua:903
+function	XHelpers.XAbility:RGetStartWidth(ability_name: string, level: integer, ctx: table) -> number	helpers/XHelpers/XAbility.lua:913
+function	XHelpers.XAbility:RGetStunDuration(ability_name: string, level: integer, ctx: table) -> number	helpers/XHelpers/XAbility.lua:923
+function	XHelpers.XAbility:RGetStunRequirements(ability_name: string) -> any	helpers/XHelpers/XAbility.lua:931
+function	XHelpers.XAbility:RGetTauntDuration(ability_name: string, level: integer, ctx: table) -> number	helpers/XHelpers/XAbility.lua:941
+function	XHelpers.XAbility:RGetTauntRequirements(ability_name: string) -> any	helpers/XHelpers/XAbility.lua:949
+function	XHelpers.XAbility:RGetTrackingProjectileAcceleration(ability_name: string, level: integer, ctx: table) -> any	helpers/XHelpers/XAbility.lua:959
+function	XHelpers.XAbility:RGetTrackingProjectileSpeed(ability_name: string, level: integer, ctx: table) -> number	helpers/XHelpers/XAbility.lua:969
+function	XHelpers.XAbility:RGetTrueSightRadius(ability_name: string, level: integer, ctx: table) -> number	helpers/XHelpers/XAbility.lua:979
+function	XHelpers.XAbility:RGuessAOETargetFlags(ability_name: string, kv: any) -> any	helpers/XHelpers/XAbility.lua:988
+function	XHelpers.XAbility:RGuessAOETargetTeam(ability_name: string, kv: any) -> any	helpers/XHelpers/XAbility.lua:997
+function	XHelpers.XAbility:RGuessAOETargetTypes(ability_name: string, kv: any) -> any	helpers/XHelpers/XAbility.lua:1006
+function	XHelpers.XAbility:RIgnoresSilence(ability_name: string) -> any	helpers/XHelpers/XAbility.lua:1014
+function	XHelpers.XAbility:RIgnoresStun(ability_name: string) -> any	helpers/XHelpers/XAbility.lua:1022
+function	XHelpers.XAbility:RIsAOEUnitTarget(ability_name: string, level: integer, ctx: table) -> any	helpers/XHelpers/XAbility.lua:1032
+function	XHelpers.XAbility:RIsAOEUnitTargetTriggersUnits(ability_name: string, level: integer, ctx: table) -> any	helpers/XHelpers/XAbility.lua:1042
+function	XHelpers.XAbility:RIsChakraMagicCooldownReducable(name: string) -> boolean	helpers/XHelpers/XAbility.lua:1050
+function	XHelpers.XAbility:RIsDoubleTapTargetToPosition(ability_name: string, level: integer, ctx: table) -> any	helpers/XHelpers/XAbility.lua:1060
+function	XHelpers.XAbility:RIsInnate(ability_name: string) -> boolean	helpers/XHelpers/XAbility.lua:1068
+function	XHelpers.XAbility:RIsMorphable(ability_name: string, level: integer, ctx: table) -> boolean	helpers/XHelpers/XAbility.lua:1078
+function	XHelpers.XAbility:RIsRefreshable(ability_name: string, level: integer, ctx: table) -> boolean	helpers/XHelpers/XAbility.lua:1088
+function	XHelpers.XAbility:RIsStealable(ability_name: string, level: integer, ctx: table) -> boolean	helpers/XHelpers/XAbility.lua:1098
+function	XHelpers.XAbility:RIsTalent(ability_name: string) -> any	helpers/XHelpers/XAbility.lua:1106
+function	XHelpers.XAbility:RIsUltimate(name: string) -> boolean	helpers/XHelpers/XAbility.lua:1114
+function	XHelpers.XAbility:RLinearProjectileDestroyesOnHit(ability_name: string, level: integer, ctx: table) -> any	helpers/XHelpers/XAbility.lua:1124
+function	XHelpers.XAbility:RNormalizeName(ability_name: string) -> string	helpers/XHelpers/XAbility.lua:1132
+function	XHelpers.XAbility:RParseSpecials(ability_name: string, special_name: string, caster: userdata, level: integer, ctx: table) -> any	helpers/XHelpers/XAbility.lua:1144
+function	XHelpers.XAbility:RPiercesBKB(ability_name: string, immunity_type: any, flags: integer, team_type: integer) -> boolean	helpers/XHelpers/XAbility.lua:1155
+function	XHelpers.XAbility:RSpellBlockTriggerRequiresImpact(ability_name: string) -> boolean	helpers/XHelpers/XAbility.lua:1163
+function	XHelpers.XAbility:RSpellReflectTriggerRequiresImpact(ability_name: string) -> boolean	helpers/XHelpers/XAbility.lua:1171
+function	XHelpers.XAbility:RTriggersPlanarPocket(ability_name: string, kv: any) -> boolean	helpers/XHelpers/XAbility.lua:1180
+function	XHelpers.XAbility:RTriggersSpellBlock(ability_name: string, kv: any) -> boolean	helpers/XHelpers/XAbility.lua:1189
+function	XHelpers.XAbility:RTriggersSpellReflect(ability_name: string, kv: any) -> boolean	helpers/XHelpers/XAbility.lua:1198
+function	XHelpers.XAbility:RTrueSightAffectsWards(ability_name: string, level: integer, ctx: table) -> any	helpers/XHelpers/XAbility.lua:1208
+function	XHelpers.XAbility.TargetTeamToTeamType(target_team: any) -> any	helpers/XHelpers/XAbility.lua:1215
+function	XHelpers.XAbility.TargetTypeFlagsToUnitTypeFlags(target_type: any, target_flags: any) -> number	helpers/XHelpers/XAbility.lua:1223
+function	XHelpers.XAbility:TriggersPlanarPocket(ability: userdata) -> boolean	helpers/XHelpers/XAbility.lua:1231
+function	XHelpers.XAbility:TriggersSpellBlock(ability: userdata) -> boolean	helpers/XHelpers/XAbility.lua:1239
+function	XHelpers.XAbility:TriggersSpellReflect(ability: userdata) -> boolean	helpers/XHelpers/XAbility.lua:1247
+function	XHelpers.XAbility:TrueSightAffectsWards(ability: userdata, ctx: table) -> any	helpers/XHelpers/XAbility.lua:1256
+module	XHelpers.XAbility.aoe_radiuses	helpers/XHelpers/XAbility.lua:1259
+module	XHelpers.XAbility.aoe_target_types	helpers/XHelpers/XAbility.lua:1268
+module	XHelpers.XAbility.dispel_enemy_types	helpers/XHelpers/XAbility.lua:1273
+module	XHelpers.XAbility.fear_durations	helpers/XHelpers/XAbility.lua:1278
+module	XHelpers.XAbility.linear_projectile_lengths	helpers/XHelpers/XAbility.lua:1284
+module	XHelpers.XAbility.linear_projectile_speeds	helpers/XHelpers/XAbility.lua:1292
+module	XHelpers.XAbility.normalization	helpers/XHelpers/XAbility.lua:1300
+module	XHelpers.XAbility.on_attack_slow	helpers/XHelpers/XAbility.lua:1332
+module	XHelpers.XAbility.radiuses	helpers/XHelpers/XAbility.lua:1339
+module	XHelpers.XAbility.root_durations	helpers/XHelpers/XAbility.lua:1346
+module	XHelpers.XAbility.silence_durations	helpers/XHelpers/XAbility.lua:1352
+module	XHelpers.XAbility.start_widths	helpers/XHelpers/XAbility.lua:1360
+module	XHelpers.XAbility.stun_durations	helpers/XHelpers/XAbility.lua:1366
+module	XHelpers.XAbility.taunt_durations	helpers/XHelpers/XAbility.lua:1377
+module	XHelpers.XAbility.true_sight_radiuses	helpers/XHelpers/XAbility.lua:1383
+module	XHelpers.XAbility.aoe_radiuses.ancient_apparition_ice_blast	helpers/XHelpers/XAbility.lua:1388
+function	XHelpers.XAbility.aoe_radiuses.ancient_apparition_ice_blast.override_value(value: any, ability: userdata, ability_name: string, level: integer, ctx: table) -> number	helpers/XHelpers/XAbility.lua:1400
+module	XHelpers.XAbility.aoe_radiuses.ancient_apparition_ice_blast_release	helpers/XHelpers/XAbility.lua:1403
+function	XHelpers.XAbility.aoe_radiuses.ancient_apparition_ice_blast_release.override_value(value: any, ability: userdata, ability_name: string, level: integer, ctx: table) -> number	helpers/XHelpers/XAbility.lua:1415
+module	XHelpers.XAbility.aoe_radiuses.item_ward_dispenser	helpers/XHelpers/XAbility.lua:1418
+function	XHelpers.XAbility.aoe_radiuses.item_ward_dispenser.override_value(value: any, ability: userdata, ability_name: string, level: integer, ctx: table) -> any	helpers/XHelpers/XAbility.lua:1430
+module	XHelpers.XAbility.aoe_radiuses.medusa_gorgon_grasp	helpers/XHelpers/XAbility.lua:1433
+function	XHelpers.XAbility.aoe_radiuses.medusa_gorgon_grasp.override_value(value: any, ability: userdata, ability_name: string, level: integer, ctx: table) -> number	helpers/XHelpers/XAbility.lua:1445
+module	XHelpers.XAbility.aoe_radiuses.muerta_the_calling	helpers/XHelpers/XAbility.lua:1448
+function	XHelpers.XAbility.aoe_radiuses.muerta_the_calling.override_value(value: any, ability: userdata, ability_name: string, level: integer, ctx: table) -> number	helpers/XHelpers/XAbility.lua:1460
+module	XHelpers.XAbility.aoe_target_types.batrider_sticky_napalm	helpers/XHelpers/XAbility.lua:1463
+function	XHelpers.XAbility.aoe_target_types.batrider_sticky_napalm.require_special_value(value: any) -> boolean	helpers/XHelpers/XAbility.lua:1471
+module	XHelpers.XAbility.dispel_enemy_types.sven_storm_bolt	helpers/XHelpers/XAbility.lua:1474
+function	XHelpers.XAbility.dispel_enemy_types.sven_storm_bolt.override_value(value: any, ability: userdata, ability_name: string, level: integer, ctx: table) -> any	helpers/XHelpers/XAbility.lua:1486
+module	XHelpers.XAbility.fear_durations.nevermore_requiem	helpers/XHelpers/XAbility.lua:1489
+function	XHelpers.XAbility.fear_durations.nevermore_requiem.override_value(value: any, ability: userdata, ability_name: string, level: integer, ctx: table) -> number	helpers/XHelpers/XAbility.lua:1501
+module	XHelpers.XAbility.fear_durations.ringmaster_tame_the_beasts	helpers/XHelpers/XAbility.lua:1504
+function	XHelpers.XAbility.fear_durations.ringmaster_tame_the_beasts.override_value(value: any, ability: userdata, ability_name: string, level: integer, ctx: table) -> number	helpers/XHelpers/XAbility.lua:1516
+module	XHelpers.XAbility.linear_projectile_lengths.drow_ranger_multishot	helpers/XHelpers/XAbility.lua:1519
+function	XHelpers.XAbility.linear_projectile_lengths.drow_ranger_multishot.override_value(value: any, ability: userdata, ability_name: string, level: integer, ctx: table) -> number	helpers/XHelpers/XAbility.lua:1531
+module	XHelpers.XAbility.linear_projectile_lengths.earth_spirit_boulder_smash	helpers/XHelpers/XAbility.lua:1534
+function	XHelpers.XAbility.linear_projectile_lengths.earth_spirit_boulder_smash.override_value(value: any, ability: userdata, ability_name: string, level: integer, ctx: table) -> any	helpers/XHelpers/XAbility.lua:1546
+module	XHelpers.XAbility.linear_projectile_lengths.lion_impale	helpers/XHelpers/XAbility.lua:1549
+function	XHelpers.XAbility.linear_projectile_lengths.lion_impale.override_value(value: any, ability: userdata, ability_name: string, level: integer, ctx: table) -> number	helpers/XHelpers/XAbility.lua:1561
+module	XHelpers.XAbility.linear_projectile_lengths.muerta_dead_shot	helpers/XHelpers/XAbility.lua:1564
+function	XHelpers.XAbility.linear_projectile_lengths.muerta_dead_shot.override_value(value: any, ability: userdata, ability_name: string, level: integer, ctx: table) -> number	helpers/XHelpers/XAbility.lua:1576
+module	XHelpers.XAbility.linear_projectile_speeds.ancient_apparition_ice_blast_release	helpers/XHelpers/XAbility.lua:1579
+function	XHelpers.XAbility.linear_projectile_speeds.ancient_apparition_ice_blast_release.override_value(value: any, ability: userdata, ability_name: string, level: integer, ctx: table) -> number	helpers/XHelpers/XAbility.lua:1591
+module	XHelpers.XAbility.linear_projectile_speeds.beastmaster_wild_axes	helpers/XHelpers/XAbility.lua:1594
+function	XHelpers.XAbility.linear_projectile_speeds.beastmaster_wild_axes.override_value(value: any, ability: userdata, ability_name: string, level: integer, ctx: table) -> number	helpers/XHelpers/XAbility.lua:1606
+module	XHelpers.XAbility.linear_projectile_speeds.ember_spirit_activate_fire_remnant	helpers/XHelpers/XAbility.lua:1609
+function	XHelpers.XAbility.linear_projectile_speeds.ember_spirit_activate_fire_remnant.override_value(value: any, ability: userdata, ability_name: string, level: integer, ctx: table) -> any	helpers/XHelpers/XAbility.lua:1621
+module	XHelpers.XAbility.linear_projectile_speeds.ember_spirit_fire_remnant	helpers/XHelpers/XAbility.lua:1624
+function	XHelpers.XAbility.linear_projectile_speeds.ember_spirit_fire_remnant.override_value(value: any, ability: userdata, ability_name: string, level: integer, ctx: table) -> number	helpers/XHelpers/XAbility.lua:1636
+module	XHelpers.XAbility.normalization.dark_willow_bramble_maze	helpers/XHelpers/XAbility.lua:1639
+function	XHelpers.XAbility.normalization.dark_willow_bramble_maze.callback(order: UnitOrderData, info: table, data: table, ctx: table)	helpers/XHelpers/XAbility.lua:1649
+module	XHelpers.XAbility.normalization.elder_titan_echo_stomp	helpers/XHelpers/XAbility.lua:1652
+function	XHelpers.XAbility.normalization.elder_titan_echo_stomp.callback(order: UnitOrderData, info: table, data: table, ctx: table) -> any	helpers/XHelpers/XAbility.lua:1663
+module	XHelpers.XAbility.normalization.elder_titan_echo_stomp_spirit	helpers/XHelpers/XAbility.lua:1666
+function	XHelpers.XAbility.normalization.elder_titan_echo_stomp_spirit.callback(order: UnitOrderData, info: table, data: table, ctx: table)	helpers/XHelpers/XAbility.lua:1676
+module	XHelpers.XAbility.normalization.ember_spirit_searing_chains	helpers/XHelpers/XAbility.lua:1679
+function	XHelpers.XAbility.normalization.ember_spirit_searing_chains.callback(order: UnitOrderData, info: table, data: table, ctx: table)	helpers/XHelpers/XAbility.lua:1689
+module	XHelpers.XAbility.normalization.grimstroke_return	helpers/XHelpers/XAbility.lua:1692
+function	XHelpers.XAbility.normalization.grimstroke_return.callback(order: UnitOrderData, info: table, data: table, ctx: table)	helpers/XHelpers/XAbility.lua:1702
+module	XHelpers.XAbility.normalization.gyrocopter_call_down	helpers/XHelpers/XAbility.lua:1705
+function	XHelpers.XAbility.normalization.gyrocopter_call_down.callback(order: UnitOrderData, info: table, data: table, ctx: table)	helpers/XHelpers/XAbility.lua:1715
+module	XHelpers.XAbility.normalization.lion_impale	helpers/XHelpers/XAbility.lua:1718
+function	XHelpers.XAbility.normalization.lion_impale.callback(order: UnitOrderData, info: table, data: table, ctx: table)	helpers/XHelpers/XAbility.lua:1728
+module	XHelpers.XAbility.normalization.lone_druid_savage_roar	helpers/XHelpers/XAbility.lua:1731
+function	XHelpers.XAbility.normalization.lone_druid_savage_roar.callback(order: UnitOrderData, info: table, data: table, ctx: table)	helpers/XHelpers/XAbility.lua:1741
+module	XHelpers.XAbility.normalization.lone_druid_savage_roar_bear	helpers/XHelpers/XAbility.lua:1744
+function	XHelpers.XAbility.normalization.lone_druid_savage_roar_bear.callback(order: UnitOrderData, info: table, data: table, ctx: table)	helpers/XHelpers/XAbility.lua:1754
+module	XHelpers.XAbility.normalization.lycan_howl	helpers/XHelpers/XAbility.lua:1757
+function	XHelpers.XAbility.normalization.lycan_howl.callback(order: UnitOrderData, info: table, data: table, ctx: table) -> any	helpers/XHelpers/XAbility.lua:1768
+module	XHelpers.XAbility.normalization.magnataur_horn_toss	helpers/XHelpers/XAbility.lua:1771
+function	XHelpers.XAbility.normalization.magnataur_horn_toss.callback(order: UnitOrderData, info: table, data: table, ctx: table)	helpers/XHelpers/XAbility.lua:1781
+module	XHelpers.XAbility.normalization.marci_companion_run	helpers/XHelpers/XAbility.lua:1784
+function	XHelpers.XAbility.normalization.marci_companion_run.callback(order: UnitOrderData, info: table, data: table, ctx: table)	helpers/XHelpers/XAbility.lua:1794
+module	XHelpers.XAbility.normalization.medusa_gorgon_grasp	helpers/XHelpers/XAbility.lua:1797
+function	XHelpers.XAbility.normalization.medusa_gorgon_grasp.callback(order: UnitOrderData, info: table, data: table, ctx: table)	helpers/XHelpers/XAbility.lua:1807
+module	XHelpers.XAbility.normalization.mirana_arrow	helpers/XHelpers/XAbility.lua:1810
+function	XHelpers.XAbility.normalization.mirana_arrow.callback(order: UnitOrderData, info: table, data: table, ctx: table)	helpers/XHelpers/XAbility.lua:1820
+module	XHelpers.XAbility.normalization.muerta_the_calling	helpers/XHelpers/XAbility.lua:1823
+function	XHelpers.XAbility.normalization.muerta_the_calling.callback(order: UnitOrderData, info: table, data: table, ctx: table)	helpers/XHelpers/XAbility.lua:1833
+module	XHelpers.XAbility.normalization.nevermore_shadowraze1	helpers/XHelpers/XAbility.lua:1836
+function	XHelpers.XAbility.normalization.nevermore_shadowraze1.callback(order: UnitOrderData, info: table, data: table, ctx: table) -> any	helpers/XHelpers/XAbility.lua:1847
+module	XHelpers.XAbility.normalization.nevermore_shadowraze2	helpers/XHelpers/XAbility.lua:1850
+function	XHelpers.XAbility.normalization.nevermore_shadowraze2.callback(order: UnitOrderData, info: table, data: table, ctx: table) -> any	helpers/XHelpers/XAbility.lua:1861
+module	XHelpers.XAbility.normalization.nevermore_shadowraze3	helpers/XHelpers/XAbility.lua:1864
+function	XHelpers.XAbility.normalization.nevermore_shadowraze3.callback(order: UnitOrderData, info: table, data: table, ctx: table) -> any	helpers/XHelpers/XAbility.lua:1875
+module	XHelpers.XAbility.normalization.ogre_bruiser_ogre_smash	helpers/XHelpers/XAbility.lua:1878
+function	XHelpers.XAbility.normalization.ogre_bruiser_ogre_smash.callback(order: UnitOrderData, info: table, data: table, ctx: table)	helpers/XHelpers/XAbility.lua:1888
+module	XHelpers.XAbility.normalization.pangolier_shield_crash	helpers/XHelpers/XAbility.lua:1891
+function	XHelpers.XAbility.normalization.pangolier_shield_crash.callback(order: UnitOrderData, info: table, data: table, ctx: table)	helpers/XHelpers/XAbility.lua:1901
+module	XHelpers.XAbility.normalization.primal_beast_rock_throw	helpers/XHelpers/XAbility.lua:1904
+function	XHelpers.XAbility.normalization.primal_beast_rock_throw.callback(order: UnitOrderData, info: table, data: table, ctx: table)	helpers/XHelpers/XAbility.lua:1914
+module	XHelpers.XAbility.normalization.rattletrap_power_cogs	helpers/XHelpers/XAbility.lua:1917
+function	XHelpers.XAbility.normalization.rattletrap_power_cogs.callback(order: UnitOrderData, info: table, data: table, ctx: table)	helpers/XHelpers/XAbility.lua:1927
+module	XHelpers.XAbility.normalization.rattletrap_rocket_flare	helpers/XHelpers/XAbility.lua:1930
+function	XHelpers.XAbility.normalization.rattletrap_rocket_flare.callback(order: UnitOrderData, info: table, data: table, ctx: table)	helpers/XHelpers/XAbility.lua:1940
+module	XHelpers.XAbility.normalization.skywrath_mage_concussive_shot	helpers/XHelpers/XAbility.lua:1943
+function	XHelpers.XAbility.normalization.skywrath_mage_concussive_shot.callback(order: UnitOrderData, info: table, data: table, ctx: table)	helpers/XHelpers/XAbility.lua:1953
+module	XHelpers.XAbility.normalization.templar_assassin_trap	helpers/XHelpers/XAbility.lua:1956
+function	XHelpers.XAbility.normalization.templar_assassin_trap.callback(order: UnitOrderData, info: table, data: table, ctx: table)	helpers/XHelpers/XAbility.lua:1966
+module	XHelpers.XAbility.normalization.treant_overgrowth	helpers/XHelpers/XAbility.lua:1969
+function	XHelpers.XAbility.normalization.treant_overgrowth.callback(order: UnitOrderData, info: table, data: table, ctx: table) -> any	helpers/XHelpers/XAbility.lua:1980
+module	XHelpers.XAbility.normalization.ursa_earthshock	helpers/XHelpers/XAbility.lua:1983
+function	XHelpers.XAbility.normalization.ursa_earthshock.callback(order: UnitOrderData, info: table, data: table, ctx: table)	helpers/XHelpers/XAbility.lua:1993
+module	XHelpers.XAbility.normalization.zuus_lightning_bolt	helpers/XHelpers/XAbility.lua:1996
+function	XHelpers.XAbility.normalization.zuus_lightning_bolt.callback(order: UnitOrderData, info: table, data: table, ctx: table)	helpers/XHelpers/XAbility.lua:2006
+module	XHelpers.XAbility.on_attack_slow.item_orb_of_corrosion	helpers/XHelpers/XAbility.lua:2009
+function	XHelpers.XAbility.on_attack_slow.item_orb_of_corrosion.override_value(value: any, ability: userdata, ability_name: string, level: integer, ctx: table) -> any	helpers/XHelpers/XAbility.lua:2021
+module	XHelpers.XAbility.on_attack_slow.item_orb_of_frost	helpers/XHelpers/XAbility.lua:2024
+function	XHelpers.XAbility.on_attack_slow.item_orb_of_frost.override_value(value: any, ability: userdata, ability_name: string, level: integer, ctx: table) -> any	helpers/XHelpers/XAbility.lua:2036
+module	XHelpers.XAbility.on_attack_slow.item_skadi	helpers/XHelpers/XAbility.lua:2039
+function	XHelpers.XAbility.on_attack_slow.item_skadi.override_value(value: any, ability: userdata, ability_name: string, level: integer, ctx: table) -> any	helpers/XHelpers/XAbility.lua:2051
+module	XHelpers.XAbility.radiuses.lycan_howl	helpers/XHelpers/XAbility.lua:2054
+function	XHelpers.XAbility.radiuses.lycan_howl.override_value(value: any, ability: userdata, ability_name: string, level: integer, ctx: table) -> any	helpers/XHelpers/XAbility.lua:2066
+module	XHelpers.XAbility.radiuses.nevermore_requiem	helpers/XHelpers/XAbility.lua:2069
+function	XHelpers.XAbility.radiuses.nevermore_requiem.override_value(value: any, ability: userdata, ability_name: string, level: integer, ctx: table) -> number	helpers/XHelpers/XAbility.lua:2081
+module	XHelpers.XAbility.radiuses.skywrath_mage_concussive_shot	helpers/XHelpers/XAbility.lua:2084
+function	XHelpers.XAbility.radiuses.skywrath_mage_concussive_shot.override_value(value: any, ability: userdata, ability_name: string, level: integer, ctx: table) -> any	helpers/XHelpers/XAbility.lua:2096
+module	XHelpers.XAbility.root_durations.enchantress_little_friends	helpers/XHelpers/XAbility.lua:2099
+function	XHelpers.XAbility.root_durations.enchantress_little_friends.override_value(value: any, ability: userdata, ability_name: string, level: integer, ctx: table) -> any	helpers/XHelpers/XAbility.lua:2111
+module	XHelpers.XAbility.root_durations.oracle_fortunes_end	helpers/XHelpers/XAbility.lua:2114
+function	XHelpers.XAbility.root_durations.oracle_fortunes_end.override_value(value: any, ability: userdata, ability_name: string, level: integer, ctx: table) -> number	helpers/XHelpers/XAbility.lua:2126
+module	XHelpers.XAbility.silence_durations.night_stalker_crippling_fear	helpers/XHelpers/XAbility.lua:2129
+function	XHelpers.XAbility.silence_durations.night_stalker_crippling_fear.override_value(value: any, ability: userdata, ability_name: string, level: integer, ctx: table) -> any	helpers/XHelpers/XAbility.lua:2141
+module	XHelpers.XAbility.silence_durations.templar_assassin_self_trap	helpers/XHelpers/XAbility.lua:2144
+function	XHelpers.XAbility.silence_durations.templar_assassin_self_trap.override_value(value: any, ability: userdata, ability_name: string, level: integer, ctx: table) -> number	helpers/XHelpers/XAbility.lua:2156
+module	XHelpers.XAbility.silence_durations.templar_assassin_trap	helpers/XHelpers/XAbility.lua:2159
+function	XHelpers.XAbility.silence_durations.templar_assassin_trap.override_value(value: any, ability: userdata, ability_name: string, level: integer, ctx: table) -> number	helpers/XHelpers/XAbility.lua:2171
+module	XHelpers.XAbility.silence_durations.templar_assassin_trap_teleport	helpers/XHelpers/XAbility.lua:2174
+function	XHelpers.XAbility.silence_durations.templar_assassin_trap_teleport.override_value(value: any, ability: userdata, ability_name: string, level: integer, ctx: table) -> number	helpers/XHelpers/XAbility.lua:2186
+module	XHelpers.XAbility.start_widths.brewmaster_cinder_brew	helpers/XHelpers/XAbility.lua:2189
+function	XHelpers.XAbility.start_widths.brewmaster_cinder_brew.override_value(value: any, ability: userdata, ability_name: string, level: integer, ctx: table) -> any	helpers/XHelpers/XAbility.lua:2201
+module	XHelpers.XAbility.start_widths.earthshaker_slugger	helpers/XHelpers/XAbility.lua:2204
+function	XHelpers.XAbility.start_widths.earthshaker_slugger.override_value(value: any, ability: userdata, ability_name: string, level: integer, ctx: table) -> any	helpers/XHelpers/XAbility.lua:2216
+module	XHelpers.XAbility.stun_durations.alchemist_unstable_concoction_throw	helpers/XHelpers/XAbility.lua:2219
+function	XHelpers.XAbility.stun_durations.alchemist_unstable_concoction_throw.override_value(value: any, ability: userdata, ability_name: string, level: integer, ctx: table) -> number	helpers/XHelpers/XAbility.lua:2231
+module	XHelpers.XAbility.stun_durations.brewmaster_storm_cyclone	helpers/XHelpers/XAbility.lua:2234
+function	XHelpers.XAbility.stun_durations.brewmaster_storm_cyclone.override_value(value: any, ability: userdata, ability_name: string, level: integer, ctx: table) -> any	helpers/XHelpers/XAbility.lua:2247
+module	XHelpers.XAbility.stun_durations.centaur_khan_war_stomp	helpers/XHelpers/XAbility.lua:2250
+function	XHelpers.XAbility.stun_durations.centaur_khan_war_stomp.override_value(value: any, ability: userdata, ability_name: string, level: integer, ctx: table) -> any	helpers/XHelpers/XAbility.lua:2262
+module	XHelpers.XAbility.stun_durations.mirana_arrow	helpers/XHelpers/XAbility.lua:2265
+function	XHelpers.XAbility.stun_durations.mirana_arrow.override_value(value: any, ability: userdata, ability_name: string, level: integer, ctx: table) -> number	helpers/XHelpers/XAbility.lua:2277
+module	XHelpers.XAbility.stun_durations.morphling_adaptive_strike_agi	helpers/XHelpers/XAbility.lua:2280
+function	XHelpers.XAbility.stun_durations.morphling_adaptive_strike_agi.override_value(value: any, ability: userdata, ability_name: string, level: integer, ctx: table) -> number	helpers/XHelpers/XAbility.lua:2292
+module	XHelpers.XAbility.stun_durations.tusk_snowball	helpers/XHelpers/XAbility.lua:2295
+function	XHelpers.XAbility.stun_durations.tusk_snowball.override_value(value: any, ability: userdata, ability_name: string, level: integer, ctx: table) -> number	helpers/XHelpers/XAbility.lua:2307
+module	XHelpers.XAbility.stun_durations.winter_wyvern_winters_curse	helpers/XHelpers/XAbility.lua:2310
+function	XHelpers.XAbility.stun_durations.winter_wyvern_winters_curse.override_value(value: any, ability: userdata, ability_name: string, level: integer, ctx: table) -> any	helpers/XHelpers/XAbility.lua:2322
+module	XHelpers.XAbility.taunt_durations.enchantress_little_friends	helpers/XHelpers/XAbility.lua:2325
+function	XHelpers.XAbility.taunt_durations.enchantress_little_friends.override_value(value: any, ability: userdata, ability_name: string, level: integer, ctx: table) -> any	helpers/XHelpers/XAbility.lua:2337
+module	XHelpers.XAbility.taunt_durations.winter_wyvern_winters_curse	helpers/XHelpers/XAbility.lua:2340
+function	XHelpers.XAbility.taunt_durations.winter_wyvern_winters_curse.override_value(value: any, ability: userdata, ability_name: string, level: integer, ctx: table) -> any	helpers/XHelpers/XAbility.lua:2352
+module	XHelpers.XAbility.true_sight_radiuses.slardar_slithereen_crush	helpers/XHelpers/XAbility.lua:2355
+function	XHelpers.XAbility.true_sight_radiuses.slardar_slithereen_crush.override_value(value: any, ability: userdata, ability_name: string, level: integer, ctx: table) -> any	helpers/XHelpers/XAbility.lua:2368
+module	XHelpers.XEntity	helpers/XHelpers/XEntity.lua:4
+function	XHelpers.XEntity:IsAlive(entity: userdata) -> boolean	helpers/XHelpers/XEntity.lua:13
+function	XHelpers.XEntity:IsBountyRuneSpawner(entity: userdata) -> boolean	helpers/XHelpers/XEntity.lua:21
+deprecated	XHelpers.XEntity:IsMapTree(entity: userdata) -> boolean	helpers/XHelpers/XEntity.lua:29	Entity.IsMapTree
+function	XHelpers.XEntity:IsPowerupRuneSpawner(entity: userdata) -> boolean	helpers/XHelpers/XEntity.lua:37
+function	XHelpers.XEntity:IsRuneSpawner(entity: userdata) -> boolean	helpers/XHelpers/XEntity.lua:45
+function	XHelpers.XEntity:IsShop(entity: userdata) -> boolean	helpers/XHelpers/XEntity.lua:53
+deprecated	XHelpers.XEntity:IsTempTree(entity: userdata) -> boolean	helpers/XHelpers/XEntity.lua:61	Entity.IsTempTree
+deprecated	XHelpers.XEntity:IsTree(entity: userdata) -> boolean	helpers/XHelpers/XEntity.lua:69	Entity.IsTree
+module	XHelpers.XGridNav	helpers/XHelpers/XGridNav.lua:4
+function	XHelpers.XGridNav:BuildPathForNPC(npc: userdata, target: any, custom_npc_map: table, origin: Vector, after: any) -> any	helpers/XHelpers/XGridNav.lua:17
+function	XHelpers.XGridNav:BuildPathFromStart(start: any, end_: any, ignoreTrees: any, npc_map: table) -> Vector[]	helpers/XHelpers/XGridNav.lua:28
+function	XHelpers.XGridNav:BuildPathWithStripped(start: any, end_: any, from_start: any, cut_length: any, ignoreTrees: any, npc_map: table) -> any	helpers/XHelpers/XGridNav.lua:41
+function	XHelpers.XGridNav:CutPath(path: any, distance: number) -> any, table	helpers/XHelpers/XGridNav.lua:51
+function	XHelpers.XGridNav:CutPathAtTravelTime(path: any, travel_time: number, velocity: any, turn_rate: any, move_speed_changes: any) -> any, table|nil	helpers/XHelpers/XGridNav.lua:64
+function	XHelpers.XGridNav:DebugNPCPath(npc: userdata, target: any)	helpers/XHelpers/XGridNav.lua:72
+function	XHelpers.XGridNav:DebugPath(path: any, id: any)	helpers/XHelpers/XGridNav.lua:80
+function	XHelpers.XGridNav:GetTravelTime(path: any, velocity: any, turn_rate: any, move_speed_changes: any) -> number	helpers/XHelpers/XGridNav.lua:91
+function	XHelpers.XGridNav:GetTravelTimes(...: any) -> any, any	helpers/XHelpers/XGridNav.lua:100
+function	XHelpers.XGridNav:GetTraversableSpace(position: Vector, max_distance: number, flag: any, skip_initial: boolean, _i: any) -> Vector	helpers/XHelpers/XGridNav.lua:112
+function	XHelpers.XGridNav:IsTraversable(pos: Vector, hull_size: any, flag: any) -> boolean	helpers/XHelpers/XGridNav.lua:122
+module	XHelpers.XHTTP	helpers/XHelpers/XHTTP.lua:4
+function	XHelpers.XHTTP:GetAPIUrl(name: string) -> any	helpers/XHelpers/XHTTP.lua:13
+function	XHelpers.XHTTP:Init()	helpers/XHelpers/XHTTP.lua:19
+function	XHelpers.XHTTP:Request(method: any, url: string, data: table, callback: function, param: any) -> any	helpers/XHelpers/XHTTP.lua:31
+function	XHelpers.XHTTP:RequestAPI(name: string, method: any, path: any, data: table, callback: function, param: any) -> any	helpers/XHelpers/XHTTP.lua:44
+function	XHelpers.XHTTP:RequestSingleton(method: any, url: string, id: any, data: table, callback: function, param: any) -> any	helpers/XHelpers/XHTTP.lua:57
+module	XHelpers.XHero	helpers/XHelpers/XHero.lua:4
+function	XHelpers.XHero:_DormantHeroFilter(hero: userdata, team_num: integer, team_type: integer, last_seen: any) -> any, boolean|nil, any	helpers/XHelpers/XHero.lua:18
+function	XHelpers.XHero:GetAllPlayers() -> table	helpers/XHelpers/XHero.lua:25
+function	XHelpers.XHero:GetAllPlayersHeroNames() -> table	helpers/XHelpers/XHero.lua:32
+function	XHelpers.XHero:GetDormantPosition(hero: userdata) -> Vector|nil	helpers/XHelpers/XHero.lua:40
+function	XHelpers.XHero:GetDormantTime(hero: userdata) -> number|nil	helpers/XHelpers/XHero.lua:48
+function	XHelpers.XHero:GetLocalHeroAbilitiesByName(...: any) -> table, any	helpers/XHelpers/XHero.lua:57
+function	XHelpers.XHero:GetPossibleAdditionalAbilities(hero_name: string, team_type: integer, ignore_players: boolean) -> any	helpers/XHelpers/XHero.lua:67
+function	XHelpers.XHero:GetPossibleMorphlingSpells(team_type: integer, ignore_players: boolean) -> any	helpers/XHelpers/XHero.lua:76
+function	XHelpers.XHero:GetPossibleRubickSpells(team_type: integer, ignore_players: boolean) -> any	helpers/XHelpers/XHero.lua:85
+function	XHelpers.XHero:InCone(start_pos: Vector, end_pos: Vector, start_radius: number, end_radius: number, team_num: integer, team_type: integer, last_seen: any, filter: any) -> any	helpers/XHelpers/XHero.lua:100
+function	XHelpers.XHero:InCones(cones: any, team_num: integer, team_type: integer, last_seen: any, filter: any, unique: boolean) -> table	helpers/XHelpers/XHero.lua:113
+function	XHelpers.XHero:InRadius(position: Vector, radius: number, team_num: integer, team_type: integer, last_seen: any, filter: any) -> number	helpers/XHelpers/XHero.lua:126
+function	XHelpers.XHero:InRadiuses(positions: any, radiuses: any, team_num: integer, team_type: integer, last_seen: any, filter: any, unique: boolean) -> table	helpers/XHelpers/XHero.lua:140
+function	XHelpers.XHero:InSquare(position: Vector, radius: number, angle: number, team_num: integer, team_type: integer, last_seen: any, filter: any) -> table	helpers/XHelpers/XHero.lua:154
+function	XHelpers.XHero:IsInRadius(position: Vector, radius: number, team_num: integer, team_type: integer, last_seen: any, filter: any) -> boolean	helpers/XHelpers/XHero.lua:167
+function	XHelpers.XHero:IsInRadiuses(positions: any, radiuses: any, team_num: integer, team_type: integer, last_seen: any, filter: any) -> boolean	helpers/XHelpers/XHero.lua:180
+module	XHelpers.XInput	helpers/XHelpers/XInput.lua:4
+function	XHelpers.XInput.ButtonCodeFromKeybind(key: any) -> any	helpers/XHelpers/XInput.lua:12
+function	XHelpers.XInput:GetInventoryKeybind(slot: integer) -> any	helpers/XHelpers/XInput.lua:20
+function	XHelpers.XInput:GetInventoryQuickcastKeybind(slot: integer) -> any	helpers/XHelpers/XInput.lua:28
+function	XHelpers.XInput:GetItemQuickcastMode(item_name: string, default: any) -> any	helpers/XHelpers/XInput.lua:37
+function	XHelpers.XInput:GetQuickcastMode() -> any	helpers/XHelpers/XInput.lua:44
+function	XHelpers.XInput:IsAltDown() -> boolean	helpers/XHelpers/XInput.lua:51
+function	XHelpers.XInput:IsDirectQuickcastEnabled() -> boolean	helpers/XHelpers/XInput.lua:58
+function	XHelpers.XInput:IsShiftDown() -> boolean	helpers/XHelpers/XInput.lua:65
+function	XHelpers.XInput.KeybindFromButtonCode(code: any) -> any	helpers/XHelpers/XInput.lua:72
+module	XHelpers.XItem	helpers/XHelpers/XItem.lua:4
+function	XHelpers.XItem:GetKeybinds(item: userdata) -> any	helpers/XHelpers/XItem.lua:13
+function	XHelpers.XItem:GetSlotCached(item: userdata, owner: userdata) -> integer|nil	helpers/XHelpers/XItem.lua:22
+function	XHelpers.XItem:Init()	helpers/XHelpers/XItem.lua:28
+function	XHelpers.XItem:RGetCost(item_name: string) -> number	helpers/XHelpers/XItem.lua:36
+function	XHelpers.XItem:RGetItemCategory(item_name: string) -> string	helpers/XHelpers/XItem.lua:44
+function	XHelpers.XItem:RGetMainItemInRecipe(item_name: string, not_strict: any) -> any	helpers/XHelpers/XItem.lua:53
+function	XHelpers.XItem:RGetNeutralItemTier(item_name: string) -> number	helpers/XHelpers/XItem.lua:61
+function	XHelpers.XItem:RHasAnyItemInRecipe(item_name: string, ...: any) -> boolean	helpers/XHelpers/XItem.lua:70
+function	XHelpers.XItem:RHasAnyItemInRecipeRecursive(item_name: string, ...: any) -> boolean	helpers/XHelpers/XItem.lua:79
+function	XHelpers.XItem:RIsBasics(item_name: string) -> boolean	helpers/XHelpers/XItem.lua:87
+function	XHelpers.XItem:RIsNeutralEnhancement(item_name: string) -> boolean	helpers/XHelpers/XItem.lua:95
+function	XHelpers.XItem:RIsNeutralItem(item_name: string) -> boolean	helpers/XHelpers/XItem.lua:103
+function	XHelpers.XItem:RIsRecipe(item_name: string) -> boolean	helpers/XHelpers/XItem.lua:111
+function	XHelpers.XItem:RIsSecretShop(item_name: string) -> boolean	helpers/XHelpers/XItem.lua:119
+function	XHelpers.XItem:RIsUpgrades(item_name: string) -> boolean	helpers/XHelpers/XItem.lua:127
+function	XHelpers.XItem.SortedByCategory(items: table) -> any	helpers/XHelpers/XItem.lua:134
+module	XHelpers.XLazyTable	helpers/XHelpers/XLazyTable.lua:4
+function	XHelpers.XLazyTable:new(template: any) -> table|nil	helpers/XHelpers/XLazyTable.lua:13
+function	XHelpers.XLazyTable:set(lt: any, key: any, value: any) -> any	helpers/XHelpers/XLazyTable.lua:23
+module	XHelpers.XLocalizer	helpers/XHelpers/XLocalizer.lua:4
+function	XHelpers.XLocalizer:CallLocaledFunction(locale: any, category: any, func: function, ...: any) -> any	helpers/XHelpers/XLocalizer.lua:16
+function	XHelpers.XLocalizer:GameLanguageToLanguage(language: any) -> any	helpers/XHelpers/XLocalizer.lua:24
+function	XHelpers.XLocalizer:GetLanguage() -> any	helpers/XHelpers/XLocalizer.lua:31
+function	XHelpers.XLocalizer:GetPluralForm(n: any, forms: any, language: any) -> any	helpers/XHelpers/XLocalizer.lua:42
+function	XHelpers.XLocalizer:Init()	helpers/XHelpers/XLocalizer.lua:48
+function	XHelpers.XLocalizer:LanguageToISO639(language: any) -> any	helpers/XHelpers/XLocalizer.lua:56
+function	XHelpers.XLocalizer:LocalizeAbilityName(name: string) -> any	helpers/XHelpers/XLocalizer.lua:64
+function	XHelpers.XLocalizer:LocalizeAbilityNameWithOwner(name: string, return_table: table) -> any	helpers/XHelpers/XLocalizer.lua:73
+function	XHelpers.XLocalizer:LocalizeAttribute(attribute: any) -> any	helpers/XHelpers/XLocalizer.lua:81
+function	XHelpers.XLocalizer:LocalizeTeamID(team_id: any, season: any) -> any	helpers/XHelpers/XLocalizer.lua:90
+module	XHelpers.XMiniMap	helpers/XHelpers/XMiniMap.lua:4
+function	XHelpers.XMiniMap:GetExtraLargeMinimapValue() -> integer	helpers/XHelpers/XMiniMap.lua:12
+function	XHelpers.XMiniMap:GetVanillaMinimapHeight(extra_large_minimap: any) -> number	helpers/XHelpers/XMiniMap.lua:20
+module	XHelpers.XModifier	helpers/XHelpers/XModifier.lua:4
+function	XHelpers.XModifier:GetDispellableType(modifier: userdata) -> any	helpers/XHelpers/XModifier.lua:13
+function	XHelpers.XModifier:GetElapsedTime(modifier: userdata, use_creation_time: number) -> number	helpers/XHelpers/XModifier.lua:22
+function	XHelpers.XModifier:GetRemainingTime(modifier: userdata) -> number	helpers/XHelpers/XModifier.lua:30
+function	XHelpers.XModifier:IsDispellable(modifier: userdata, is_ally: boolean, strong: any) -> boolean	helpers/XHelpers/XModifier.lua:41
+function	XHelpers.XModifier:IsInterruptsOrderQueue(modifier: userdata) -> boolean	helpers/XHelpers/XModifier.lua:49
+function	XHelpers.XModifier:IsSentryWard(modifier: userdata) -> boolean	helpers/XHelpers/XModifier.lua:57
+function	XHelpers.XModifier:RGetDispellableType(modifier_name: string, ability_or_name: string) -> any	helpers/XHelpers/XModifier.lua:66
+module	XHelpers.XNPC	helpers/XHelpers/XNPC.lua:4
+function	XHelpers.XNPC:AutoAttacksByDefault(npc: userdata) -> boolean	helpers/XHelpers/XNPC.lua:13
+function	XHelpers.XNPC:BuildPathsToPosition(npc: userdata, position: Vector, distance: number, delta: any, excluded_npcs: any) -> table, any	helpers/XHelpers/XNPC.lua:26
+function	XHelpers.XNPC:CanHeal(npc: userdata, mode: any, ignore_tether: boolean) -> boolean	helpers/XHelpers/XNPC.lua:37
+function	XHelpers.XNPC:CanPathThroughTrees(npc: userdata) -> boolean	helpers/XHelpers/XNPC.lua:45
+function	XHelpers.XNPC:DispelsBuffs(npc: userdata, strong: any, duration: number, after: any) -> boolean	helpers/XHelpers/XNPC.lua:56
+function	XHelpers.XNPC:DispelsDebuffs(npc: userdata, strong: any, duration: number, after: any) -> boolean	helpers/XHelpers/XNPC.lua:67
+function	XHelpers.XNPC:GetAbilitiesByName(npc: userdata, ...: any) -> table, any	helpers/XHelpers/XNPC.lua:77
+function	XHelpers.XNPC:GetAttackAcquisitionRange(npc: userdata) -> number	helpers/XHelpers/XNPC.lua:85
+function	XHelpers.XNPC:GetAttackBackswingTime(npc: userdata) -> number	helpers/XHelpers/XNPC.lua:93
+function	XHelpers.XNPC:GetAttackCapability(npc: userdata) -> any	helpers/XHelpers/XNPC.lua:101
+function	XHelpers.XNPC:GetAutoAttackTarget(npc: userdata, ignore_neutrals_override: boolean) -> userdata|nil	helpers/XHelpers/XNPC.lua:110
+function	XHelpers.XNPC:GetChannellingAbilityOrItem(npc: userdata) -> userdata|nil	helpers/XHelpers/XNPC.lua:118
+function	XHelpers.XNPC:GetChannellingItem(npc: userdata) -> userdata|nil	helpers/XHelpers/XNPC.lua:126
+function	XHelpers.XNPC:GetCurrentVisionRange(npc: userdata) -> number	helpers/XHelpers/XNPC.lua:134
+function	XHelpers.XNPC:GetDayTimeVisionRange(npc: userdata) -> number	helpers/XHelpers/XNPC.lua:142
+function	XHelpers.XNPC:GetDebuffDurationAmplification(npc: userdata) -> number	helpers/XHelpers/XNPC.lua:150
+function	XHelpers.XNPC:GetDebuffDurationMultiplier(npc: userdata, target: any, after: any, exclude_dispellable: boolean) -> number	helpers/XHelpers/XNPC.lua:161
+function	XHelpers.XNPC:GetDebuffImmunityCooldown(npc: userdata, only_passive: any) -> number	helpers/XHelpers/XNPC.lua:170
+function	XHelpers.XNPC:GetFlyDuration(npc: userdata) -> number	helpers/XHelpers/XNPC.lua:178
+function	XHelpers.XNPC:GetHealthbarPositionCorrection(npc: userdata) -> any, any	helpers/XHelpers/XNPC.lua:187
+function	XHelpers.XNPC:GetHealthbarScreenData(npc: userdata) -> Vec2, any	helpers/XHelpers/XNPC.lua:196
+function	XHelpers.XNPC:GetHealthbarSize(npc: userdata) -> any	helpers/XHelpers/XNPC.lua:204
+function	XHelpers.XNPC.GetHullCollisionSize(hull_size: any) -> any	helpers/XHelpers/XNPC.lua:211
+function	XHelpers.XNPC:GetInvisibilityDuration(npc: userdata) -> number	helpers/XHelpers/XNPC.lua:219
+function	XHelpers.XNPC:GetLearnedTalents(npc: userdata, return_numbers: any) -> table	helpers/XHelpers/XNPC.lua:228
+function	XHelpers.XNPC:GetLifeTime(npc: userdata) -> number	helpers/XHelpers/XNPC.lua:236
+function	XHelpers.XNPC:GetLifeTimeModifier(npc: userdata) -> userdata|nil	helpers/XHelpers/XNPC.lua:244
+function	XHelpers.XNPC:GetMovementCapability(npc: userdata) -> any	helpers/XHelpers/XNPC.lua:252
+function	XHelpers.XNPC:GetNightTimeVisionRange(npc: userdata) -> number	helpers/XHelpers/XNPC.lua:260
+function	XHelpers.XNPC:GetNothlProjection(npc: userdata) -> userdata	helpers/XHelpers/XNPC.lua:268
+function	XHelpers.XNPC:GetOrigin(npc: userdata) -> Vector	helpers/XHelpers/XNPC.lua:276
+function	XHelpers.XNPC:GetSoulbindPartner(npc: userdata) -> integer|nil	helpers/XHelpers/XNPC.lua:284
+function	XHelpers.XNPC:GetSpellBlockCooldown(npc: userdata, only_passive: any) -> number	helpers/XHelpers/XNPC.lua:293
+function	XHelpers.XNPC:GetSpellBlockCount(npc: userdata) -> number	helpers/XHelpers/XNPC.lua:301
+function	XHelpers.XNPC:GetSpellBlockDuration(npc: userdata) -> number	helpers/XHelpers/XNPC.lua:309
+function	XHelpers.XNPC:GetSpellReflectCooldown(npc: userdata, only_passive: any) -> number	helpers/XHelpers/XNPC.lua:318
+function	XHelpers.XNPC:GetSpellReflectDuration(npc: userdata) -> number	helpers/XHelpers/XNPC.lua:326
+function	XHelpers.XNPC:GetStatusResistance(npc: userdata, after: any, exclude_dispellable: boolean) -> any	helpers/XHelpers/XNPC.lua:336
+function	XHelpers.XNPC:GetTurnTime(npc: userdata, angle: number, check_type: any) -> number	helpers/XHelpers/XNPC.lua:346
+function	XHelpers.XNPC.GetUFResultErrorMessage(uf_result: any) -> string	helpers/XHelpers/XNPC.lua:353
+function	XHelpers.XNPC:GetUnitType(npc: userdata) -> any	helpers/XHelpers/XNPC.lua:361
+function	XHelpers.XNPC:HasFlying(npc: userdata) -> boolean	helpers/XHelpers/XNPC.lua:369
+function	XHelpers.XNPC:HasTalent(npc: userdata, ability_name: string) -> boolean	helpers/XHelpers/XNPC.lua:378
+function	XHelpers.XNPC:InCone(start_pos: Vector, end_pos: Vector, start_radius: number, end_radius: number, team_num: integer, team_type: integer, last_seen: any, unit_type_flags: integer, filter: any) -> any	helpers/XHelpers/XNPC.lua:394
+function	XHelpers.XNPC:InCones(cones: any, team_num: integer, team_type: integer, last_seen: any, unit_type_flags: integer, filter: any, unique: boolean) -> table	helpers/XHelpers/XNPC.lua:408
+function	XHelpers.XNPC:InRadius(position: Vector, radius: number, team_num: integer, team_type: integer, last_seen: any, unit_type_flags: integer, filter: any) -> number	helpers/XHelpers/XNPC.lua:422
+function	XHelpers.XNPC:InRadiuses(positions: any, radiuses: any, team_num: integer, team_type: integer, last_seen: any, unit_type_flags: integer, filter: any, unique: boolean) -> table	helpers/XHelpers/XNPC.lua:437
+function	XHelpers.XNPC:InSquare(position: Vector, radius: number, angle: number, team_num: integer, team_type: integer, last_seen: any, unit_type_flags: integer, filter: any) -> any	helpers/XHelpers/XNPC.lua:452
+function	XHelpers.XNPC:IsAbsorbsSpells(npc: userdata) -> boolean	helpers/XHelpers/XNPC.lua:460
+function	XHelpers.XNPC:IsAncestralSpirit(npc: userdata) -> boolean	helpers/XHelpers/XNPC.lua:468
+function	XHelpers.XNPC:IsAttackImmune(npc: userdata) -> boolean	helpers/XHelpers/XNPC.lua:476
+function	XHelpers.XNPC:IsAutoAttackable(npc: userdata) -> boolean	helpers/XHelpers/XNPC.lua:484
+function	XHelpers.XNPC:IsChannellingAbilityOrItem(npc: userdata) -> boolean	helpers/XHelpers/XNPC.lua:492
+function	XHelpers.XNPC:IsChannellingItem(npc: userdata) -> boolean	helpers/XHelpers/XNPC.lua:500
+function	XHelpers.XNPC:IsCommandAuraIllusion(npc: userdata) -> boolean	helpers/XHelpers/XNPC.lua:508
+function	XHelpers.XNPC:IsCrystalClone(npc: userdata) -> boolean	helpers/XHelpers/XNPC.lua:516
+function	XHelpers.XNPC:IsDebuffImmune(npc: userdata) -> boolean	helpers/XHelpers/XNPC.lua:524
+function	XHelpers.XNPC:IsDisabled(npc: userdata) -> boolean	helpers/XHelpers/XNPC.lua:532
+function	XHelpers.XNPC:IsDisarmed(npc: userdata) -> boolean	helpers/XHelpers/XNPC.lua:540
+function	XHelpers.XNPC:IsDominated(npc: userdata) -> boolean	helpers/XHelpers/XNPC.lua:548
+function	XHelpers.XNPC:IsDominatedCreepHero(npc: userdata) -> boolean	helpers/XHelpers/XNPC.lua:556
+function	XHelpers.XNPC:IsFamiliar(npc: userdata) -> boolean	helpers/XHelpers/XNPC.lua:564
+function	XHelpers.XNPC:IsFeared(npc: userdata) -> boolean	helpers/XHelpers/XNPC.lua:572
+function	XHelpers.XNPC:IsFort(npc: userdata) -> boolean	helpers/XHelpers/XNPC.lua:580
+function	XHelpers.XNPC:IsHealingDisabled(npc: userdata) -> boolean	helpers/XHelpers/XNPC.lua:588
+function	XHelpers.XNPC:IsHexed(npc: userdata) -> boolean	helpers/XHelpers/XNPC.lua:596
+function	XHelpers.XNPC:IsIdle(npc: userdata) -> boolean	helpers/XHelpers/XNPC.lua:604
+function	XHelpers.XNPC:IsInfested(npc: userdata) -> boolean	helpers/XHelpers/XNPC.lua:612
+function	XHelpers.XNPC:IsInRadius(position: Vector, radius: number, team_num: integer, team_type: integer, last_seen: any, filter: any) -> boolean	helpers/XHelpers/XNPC.lua:625
+function	XHelpers.XNPC:IsInRadiuses(positions: any, radiuses: any, team_num: integer, team_type: integer, last_seen: any, unit_type_flags: integer, filter: any) -> boolean	helpers/XHelpers/XNPC.lua:639
+function	XHelpers.XNPC:IsInvisible(npc: userdata) -> boolean	helpers/XHelpers/XNPC.lua:647
+function	XHelpers.XNPC:IsLycanWolf(npc: userdata) -> boolean	helpers/XHelpers/XNPC.lua:655
+function	XHelpers.XNPC:IsManaGainDisabled(npc: userdata) -> boolean	helpers/XHelpers/XNPC.lua:663
+function	XHelpers.XNPC:IsMonkeyClone(npc: userdata) -> boolean	helpers/XHelpers/XNPC.lua:671
+function	XHelpers.XNPC:IsMorphlingReplicateIllusion(npc: userdata) -> boolean	helpers/XHelpers/XNPC.lua:679
+function	XHelpers.XNPC:IsMuted(npc: userdata) -> boolean	helpers/XHelpers/XNPC.lua:687
+function	XHelpers.XNPC:IsNightmared(npc: userdata) -> boolean	helpers/XHelpers/XNPC.lua:695
+function	XHelpers.XNPC:IsNothlProjection(npc: userdata) -> boolean	helpers/XHelpers/XNPC.lua:703
+function	XHelpers.XNPC:IsOutpost(npc: userdata) -> boolean	helpers/XHelpers/XNPC.lua:711
+function	XHelpers.XNPC:IsPsionicTrap(npc: userdata) -> boolean	helpers/XHelpers/XNPC.lua:719
+function	XHelpers.XNPC:IsReflectsSpells(npc: userdata) -> boolean	helpers/XHelpers/XNPC.lua:727
+function	XHelpers.XNPC:IsRooted(npc: userdata) -> boolean	helpers/XHelpers/XNPC.lua:735
+function	XHelpers.XNPC:IsScan(npc: userdata) -> boolean	helpers/XHelpers/XNPC.lua:743
+function	XHelpers.XNPC:IsSpellImmune(npc: userdata) -> boolean	helpers/XHelpers/XNPC.lua:751
+function	XHelpers.XNPC:IsSpiritBear(npc: userdata) -> boolean	helpers/XHelpers/XNPC.lua:759
+function	XHelpers.XNPC:IsSummoned(npc: userdata) -> boolean	helpers/XHelpers/XNPC.lua:767
+function	XHelpers.XNPC:IsTaunted(npc: userdata) -> boolean	helpers/XHelpers/XNPC.lua:775
+function	XHelpers.XNPC:IsThinker(npc: userdata) -> boolean	helpers/XHelpers/XNPC.lua:783
+function	XHelpers.XNPC:IsTrueHero(npc: userdata) -> boolean	helpers/XHelpers/XNPC.lua:791
+function	XHelpers.XNPC:IsTrueSight(npc: userdata, ignore_immune: boolean) -> boolean	helpers/XHelpers/XNPC.lua:800
+function	XHelpers.XNPC:IsTrueSightImmune(npc: userdata) -> boolean	helpers/XHelpers/XNPC.lua:808
+function	XHelpers.XNPC:IsWarlockGolem(npc: userdata) -> boolean	helpers/XHelpers/XNPC.lua:816
+function	XHelpers.XNPC:IsWraith(npc: userdata) -> boolean	helpers/XHelpers/XNPC.lua:824
+function	XHelpers.XNPC:RAutoAttacksByDefault(unit_name: string) -> boolean	helpers/XHelpers/XNPC.lua:832
+function	XHelpers.XNPC:RGetAttackBackswingTime(unit_name: string) -> number	helpers/XHelpers/XNPC.lua:840
+function	XHelpers.XNPC:RGetAttackCapability(unit_name: string) -> any	helpers/XHelpers/XNPC.lua:848
+function	XHelpers.XNPC:RGetAutoAttackTarget(position: Vector, team: integer, attack_acquisition_range: number, hull_size: any, ignore_neutrals_override: boolean) -> userdata	helpers/XHelpers/XNPC.lua:861
+function	XHelpers.XNPC:RGetMovementCapability(unit_name: string) -> any	helpers/XHelpers/XNPC.lua:869
+function	XHelpers.XNPC.RGetTurnTime(turn_rate: any, angle: number, check_type: any) -> number	helpers/XHelpers/XNPC.lua:878
+function	XHelpers.XNPC:RIsHero(unit_name: string) -> any	helpers/XHelpers/XNPC.lua:886
+function	XHelpers.XNPC:UnitFilter(npc: userdata, target_team: any, target_type: any, target_flags: any, team: integer) -> any	helpers/XHelpers/XNPC.lua:898
+function	XHelpers.XNPC:UnitTypeFlagsFilter(npc: userdata, unit_type_flags: integer) -> any	helpers/XHelpers/XNPC.lua:907
+function	XHelpers.XNPC.UnitTypeFlagsToUFResult(unit_type_flags: integer) -> any	helpers/XHelpers/XNPC.lua:914
+module	XHelpers.XNeutralCamps	helpers/XHelpers/XNeutralCamps.lua:4
+function	XHelpers.XNeutralCamps:DoesAggro(delay: number) -> boolean	helpers/XHelpers/XNeutralCamps.lua:13
+function	XHelpers.XNeutralCamps:GetCampPullMaxDistance(position: Vector) -> number	helpers/XHelpers/XNeutralCamps.lua:21
+function	XHelpers.XNeutralCamps:GetCampPullType(position: Vector) -> any	helpers/XHelpers/XNeutralCamps.lua:29
+function	XHelpers.XNeutralCamps:GetDotaPlusTimerPositionInfo() -> table	helpers/XHelpers/XNeutralCamps.lua:36
+function	XHelpers.XNeutralCamps:GetNeutralsMovespeed(neutrals: any) -> any	helpers/XHelpers/XNeutralCamps.lua:44
+function	XHelpers.XNeutralCamps:GetPossibleNeutrals(camp_type: any, ...: any) -> any	helpers/XHelpers/XNeutralCamps.lua:53
+function	XHelpers.XNeutralCamps.GetPullTypeMaxDistance(pull_type: any) -> number	helpers/XHelpers/XNeutralCamps.lua:60
+module	XHelpers.XOrderQueue	helpers/XHelpers/XOrderQueue.lua:4
+function	XHelpers.XOrderQueue:GetAllQueues() -> table	helpers/XHelpers/XOrderQueue.lua:12
+function	XHelpers.XOrderQueue:GetQueue(npc: userdata) -> table	helpers/XHelpers/XOrderQueue.lua:20
+function	XHelpers.XOrderQueue:HandleOrder(order: UnitOrderData)	helpers/XHelpers/XOrderQueue.lua:27
+function	XHelpers.XOrderQueue:IsNPCRegistered(npc: userdata) -> boolean	helpers/XHelpers/XOrderQueue.lua:35
+function	XHelpers.XOrderQueue:RegisterNPC(npc: userdata) -> any	helpers/XHelpers/XOrderQueue.lua:43
+function	XHelpers.XOrderQueue:UnregisterNPC(npc: userdata, id: any)	helpers/XHelpers/XOrderQueue.lua:51
+module	XHelpers.XPanorama	helpers/XHelpers/XPanorama.lua:4
+function	XHelpers.XPanorama:EmitSound(sound: any) -> any	helpers/XHelpers/XPanorama.lua:13
+function	XHelpers.XPanorama:GetPanelsByPath(paths: any, [bLogError: boolean]) -> table	helpers/XHelpers/XPanorama.lua:22
+module	XHelpers.XPlayer	helpers/XHelpers/XPlayer.lua:4
+function	XHelpers.XPlayer:CancelActiveAbility() -> boolean	helpers/XHelpers/XPlayer.lua:12
+function	XHelpers.XPlayer:GetInputCompensationTime() -> number	helpers/XHelpers/XPlayer.lua:19
+function	XHelpers.XPlayer:GetInputDelay() -> number	helpers/XHelpers/XPlayer.lua:26
+function	XHelpers.XPlayer:GetInvisibleDelay() -> number, number	helpers/XHelpers/XPlayer.lua:35
+function	XHelpers.XPlayer:GetOrderNPCs(order: UnitOrderData, as_ht: any) -> any	helpers/XHelpers/XPlayer.lua:44
+function	XHelpers.XPlayer:GetRespawnTime(player: userdata) -> number	helpers/XHelpers/XPlayer.lua:52
+function	XHelpers.XPlayer:GetSteamID(player: userdata) -> any	helpers/XHelpers/XPlayer.lua:60
+function	XHelpers.XPlayer:IsImmediateOrder(order: UnitOrderData) -> boolean	helpers/XHelpers/XPlayer.lua:68
+function	XHelpers.XPlayer:IsOrderIgnoresQueue(order: UnitOrderData) -> boolean	helpers/XHelpers/XPlayer.lua:76
+function	XHelpers.XPlayer:IsPlayerOrder(order: UnitOrderData) -> boolean	helpers/XHelpers/XPlayer.lua:84
+function	XHelpers.XPlayer:MutePlayerFor(player_id: integer, duration: number) -> boolean	helpers/XHelpers/XPlayer.lua:93
+function	XHelpers.XPlayer:SendReport(account_id: any, reasons: any, game_time: number, force_reason: any) -> boolean	helpers/XHelpers/XPlayer.lua:104
+function	XHelpers.XPlayer:SetMuted(player_id: integer, state: any) -> any	helpers/XHelpers/XPlayer.lua:113
+module	XHelpers.XRender	helpers/XHelpers/XRender.lua:4
+function	XHelpers.XRender:CircleInWorld(pos: any, radius: number, check_visible: any, normalize_z: any, color: Color, thickness: any, startDeg: any, percentage: any, rounded: any, segments: any)	helpers/XHelpers/XRender.lua:21
+function	XHelpers.XRender:DrawAlert(position: any, radius: number, duration: number, color: Color) -> integer|userdata	helpers/XHelpers/XRender.lua:32
+function	XHelpers.XRender:DrawFakeOrder(order: UnitOrderData, target: any, position: any, queue: boolean) -> any	helpers/XHelpers/XRender.lua:43
+function	XHelpers.XRender:DrawSquareAlert(position: any, radius: number, angle: number, duration: number, color: Color) -> integer|userdata	helpers/XHelpers/XRender.lua:55
+function	XHelpers.XRender:GetAttributeIconPath(attribute: any) -> any	helpers/XHelpers/XRender.lua:63
+function	XHelpers.XRender:GetNPCIconPath(unit_name: string) -> any	helpers/XHelpers/XRender.lua:71
+function	XHelpers.XRender:GridSpritesheetUV(path: any, tile: any, tile_width: any, tile_height: any) -> any, any, any, any	helpers/XHelpers/XRender.lua:85
+function	XHelpers.XRender:PagedGridSpritesheetUV(paths: any, tile: any, tile_width: any, tile_height: any) -> any, any, any, any, any	helpers/XHelpers/XRender.lua:100
+function	XHelpers.XRender:PingLocal(position: any, ping_type: any, color: Color, sound: any)	helpers/XHelpers/XRender.lua:110
+module	XHelpers.XTree	helpers/XHelpers/XTree.lua:4
+function	XHelpers.XTree:GetAll() -> number	helpers/XHelpers/XTree.lua:12
+function	XHelpers.XTree:InRadius(position: Vector, radius: number) -> number	helpers/XHelpers/XTree.lua:21
+module	XHelpers.XVectorTargetManager	helpers/XHelpers/XVectorTargetManager.lua:4
+function	XHelpers.XVectorTargetManager:XVectorTarget() -> table	helpers/XHelpers/XVectorTargetManager.lua:12
+module	XHelpers.cachetools	helpers/XHelpers/cachetools.lua:4
+function	XHelpers.cachetools:lru(max_size: any) -> any	helpers/XHelpers/cachetools.lua:13
+module	XHelpers.protobuf	helpers/XHelpers/protobuf.lua:4
+function	XHelpers.protobuf.decodeToJSON(message_type: string, buffer: any, size: integer) -> string	helpers/XHelpers/protobuf.lua:14
+function	XHelpers.protobuf.decodeToJSONfromObject(object: any) -> string	helpers/XHelpers/protobuf.lua:21
+function	XHelpers.protobuf.encodeFromJSON(message_type: string, json: string) -> table	helpers/XHelpers/protobuf.lua:29
+module	XHelpers.schema_validator	helpers/XHelpers/schema_validator.lua:4
+function	XHelpers.schema_validator.validate(tableData: any, tableSchema: any) -> boolean, any	helpers/XHelpers/schema_validator.lua:14
+module	XHelpers.toml	helpers/XHelpers/toml.lua:4
+function	XHelpers.toml.encode(input_table: table, options: table) -> string	helpers/XHelpers/toml.lua:13
+function	XHelpers.toml.parse(filename: string, options: table) -> any	helpers/XHelpers/toml.lua:21
+module	XHelpers.xbit	helpers/XHelpers/xbit.lua:4
+function	XHelpers.xbit.contains(a: any, b: any) -> boolean	helpers/XHelpers/xbit.lua:13
+function	XHelpers.xbit.contains_all(a: any, ...: any) -> boolean	helpers/XHelpers/xbit.lua:21
+function	XHelpers.xbit.contains_any(a: any, ...: any) -> boolean	helpers/XHelpers/xbit.lua:29
+module	XHelpers.xkeyvalues	helpers/XHelpers/xkeyvalues.lua:4
+function	XHelpers.xkeyvalues:Load(text: string, filename: string) -> __XKeyValues	helpers/XHelpers/xkeyvalues.lua:14
+module	XHelpers.xkv	helpers/XHelpers/xkv.lua:4
+function	XHelpers.xkv:FacetIDToName(hero_name: string, facet_id: any) -> nil	helpers/XHelpers/xkv.lua:14
+function	XHelpers.xkv:FacetNameToID(hero_name: string, facet_name: string) -> nil	helpers/XHelpers/xkv.lua:23
+function	XHelpers.xkv:GetAbilityKeyValues(name: string) -> table|userdata	helpers/XHelpers/xkv.lua:31
+function	XHelpers.xkv:GetAbilitySpecials(name: string, return_simple: any) -> any	helpers/XHelpers/xkv.lua:40
+function	XHelpers.xkv:GetHeroAbilityCount(hero_name: string) -> number	helpers/XHelpers/xkv.lua:48
+function	XHelpers.xkv:GetHeroFacetAbilities(name: string, facet: any) -> table	helpers/XHelpers/xkv.lua:57
+function	XHelpers.xkv:GetHeroFacetsAbilities(name: string) -> table	helpers/XHelpers/xkv.lua:65
+function	XHelpers.xkv:GetHeroPrimaryAttribute(name: string) -> any	helpers/XHelpers/xkv.lua:74
+function	XHelpers.xkv:GetKV(name: string) -> any	helpers/XHelpers/xkv.lua:82
+function	XHelpers.xkv:GetNeutralAbilities() -> table	helpers/XHelpers/xkv.lua:89
+function	XHelpers.xkv:GetUnitAbilities(name: string, include_talents: boolean) -> table	helpers/XHelpers/xkv.lua:98
+function	XHelpers.xkv:GetUnitAbilityCount(unit_name: string, exclude_empty: boolean, fast: any) -> number	helpers/XHelpers/xkv.lua:108
+function	XHelpers.xkv:GetUnitKV(name: string) -> table	helpers/XHelpers/xkv.lua:116
+function	XHelpers.xkv:GetUnitTalents(name: string) -> any	helpers/XHelpers/xkv.lua:124
+function	XHelpers.xkv:Init()	helpers/XHelpers/xkv.lua:130
+function	XHelpers.xkv:LoadKVfromAssetsJSON(name: string) -> any	helpers/XHelpers/xkv.lua:138
+function	XHelpers.xkv:LoadKVfromVPK(name: string)	helpers/XHelpers/xkv.lua:145
+function	XHelpers.xkv:RGetSpecialRequirements(special: any, condition: any) -> any	helpers/XHelpers/xkv.lua:154
+function	XHelpers.xkv:RParseSpecials(special: any, level: integer, ctx: table) -> any	helpers/XHelpers/xkv.lua:165
+function	XHelpers.xkv:RParseSum(value: any, enum: table, delimiter: any) -> number	helpers/XHelpers/xkv.lua:175
+module	XHelpers.xmath	helpers/XHelpers/xmath.lua:4
+function	XHelpers.xmath.circle_intersection_area(vec1: Vector, vec2: Vector, radius1: any, radius2: any) -> number	helpers/XHelpers/xmath.lua:15
+function	XHelpers.xmath.circle_intersections_area_approximate(vec: Vector, radius: number, step: any, ...: any) -> number	helpers/XHelpers/xmath.lua:25
+function	XHelpers.xmath.clamp_direction(direction: Vector, min_length: any, max_length: any) -> Vector|number	helpers/XHelpers/xmath.lua:34
+function	XHelpers.xmath.distance_with_acceleration(time: number, base_speed: number, acceleration: any, max_speed: number) -> any	helpers/XHelpers/xmath.lua:44
+function	XHelpers.xmath.ease_out_progress(value: any, target: any, speed: number, error: any) -> any	helpers/XHelpers/xmath.lua:54
+function	XHelpers.xmath.exponential_progress(value: any, target: any, speed: number, error: any) -> any	helpers/XHelpers/xmath.lua:64
+function	XHelpers.xmath.fast_hash32(x: number) -> number	helpers/XHelpers/xmath.lua:71
+function	XHelpers.xmath.is_vector_between(v: any, v1: any, v2: any, tolerance: any) -> boolean	helpers/XHelpers/xmath.lua:81
+function	XHelpers.xmath.is_zero_vector(vec: Vector) -> boolean	helpers/XHelpers/xmath.lua:89
+function	XHelpers.xmath.polyline_box_intersection(box_min: any, box_max: any, line_points: any) -> any, integer, any	helpers/XHelpers/xmath.lua:100
+function	XHelpers.xmath.random_sign() -> number	helpers/XHelpers/xmath.lua:106
+function	XHelpers.xmath.random_uniform(min: number, max: number) -> number	helpers/XHelpers/xmath.lua:114
+function	XHelpers.xmath.ray_aabb_slab_intersection_exit(box_min: any, box_max: any, line_start: Vector, line_end: Vector) -> Vec2, number	helpers/XHelpers/xmath.lua:125
+module	XHelpers.xstring	helpers/XHelpers/xstring.lua:4
+function	XHelpers.xstring.db_escape(str: string) -> any	helpers/XHelpers/xstring.lua:12
+function	XHelpers.xstring.djb2_hash(str: string) -> number	helpers/XHelpers/xstring.lua:19
+function	XHelpers.xstring.fill(str: string, char: any, length: any) -> string	helpers/XHelpers/xstring.lua:28
+deprecated	XHelpers.xstring.fromhex(str: string) -> any	helpers/XHelpers/xstring.lua:35	string.fromhex
+deprecated	XHelpers.xstring.tohex(str: string) -> any	helpers/XHelpers/xstring.lua:42	string.tohex
+function	XHelpers.xstring.uuid4() -> any	helpers/XHelpers/xstring.lua:48
+module	XHelpers.xtable	helpers/XHelpers/xtable.lua:4
+function	XHelpers.xtable.slice(t: any, start: any, stop: any) -> any	helpers/XHelpers/xtable.lua:14
+function	XHelpers.xtable.stringify(t: any, separator: any) -> string	helpers/XHelpers/xtable.lua:22
+function	XHelpers.xtable.to_keys(t: any, value: any) -> any	helpers/XHelpers/xtable.lua:30
+module	XHelpers.xutil	helpers/XHelpers/xutil.lua:4
+function	XHelpers.xutil:CreateAdditionalControllableUnits(parent: any, flags: integer, name: string) -> any	helpers/XHelpers/xutil.lua:15
+function	XHelpers.xutil:FixFacetID(facet_id: any) -> number	helpers/XHelpers/xutil.lua:23
+function	XHelpers.xutil:GetBase(position: Vector) -> integer|nil	helpers/XHelpers/xutil.lua:31
+function	XHelpers.xutil:GetDaysInMonth(month: any, year: any) -> any	helpers/XHelpers/xutil.lua:40
+function	XHelpers.xutil:GetIngameTime(include_pregame: boolean) -> number	helpers/XHelpers/xutil.lua:48
+function	XHelpers.xutil:GetMMRRank(mmr: any) -> any	helpers/XHelpers/xutil.lua:56
+function	XHelpers.xutil:GetNextRankMMR(rank: any) -> any	helpers/XHelpers/xutil.lua:64
+function	XHelpers.xutil:GetNotificationsVolume() -> any	helpers/XHelpers/xutil.lua:71
+function	XHelpers.xutil:GetRankMMR(rank: any) -> any	helpers/XHelpers/xutil.lua:79
+function	XHelpers.xutil:GetState() -> any	helpers/XHelpers/xutil.lua:86
+function	XHelpers.xutil:IsDayTime(time_of_day: any) -> boolean	helpers/XHelpers/xutil.lua:94
+function	XHelpers.xutil:IsInDemoLobby(ignore_cache: boolean) -> boolean	helpers/XHelpers/xutil.lua:102
+function	XHelpers.xutil:IsLeapYear(year: any) -> boolean	helpers/XHelpers/xutil.lua:110
+function	XHelpers.xutil:IsNightTime(time_of_day: any) -> boolean	helpers/XHelpers/xutil.lua:118
+function	XHelpers.xutil:IsWatchingReplay() -> boolean	helpers/XHelpers/xutil.lua:125
+function	XHelpers.xutil:OpenUrlInExternalBrowser(url: string)	helpers/XHelpers/xutil.lua:132
+function	XHelpers.xutil:ParseBarracksStatus(barracks_status_bit_mask: any) -> any	helpers/XHelpers/xutil.lua:140
+function	XHelpers.xutil:ParseTowerStatus(tower_status_bit_mask: any) -> any	helpers/XHelpers/xutil.lua:148
+function	XHelpers.xutil:SteamID64ToAccountID(steamid64: any) -> number	helpers/XHelpers/xutil.lua:156
+module	XVectorTargetManager	helpers/XVectorTargetManager.lua:4
+field	XVectorTargetManager.__vector_targets: table	helpers/XVectorTargetManager.lua:5
+field	XVectorTargetManager.__vector_targets_auto_cache: any	helpers/XVectorTargetManager.lua:6
+field	XVectorTargetManager.__vector_targets_auto_cancellable_cache: any	helpers/XVectorTargetManager.lua:7
+function	XVectorTargetManager:XVectorTarget(position: Vector, color: Color) -> __XVectorTarget	helpers/XVectorTargetManager.lua:17
+module	ZHelpers	helpers/ZHelpers.lua:4
+field	ZHelpers.cliff_positions: table	helpers/ZHelpers.lua:5
+field	ZHelpers.menu_scale_table: table	helpers/ZHelpers.lua:6
+field	ZHelpers.menu_scale_table_string: table	helpers/ZHelpers.lua:7
+function	ZHelpers:ability_is_ready(ability_name: string, ui_combo: any, is_castable_check: boolean) -> any	helpers/ZHelpers.lua:19
+function	ZHelpers:can_hit_target_from_to(caster: userdata, target: any, start_position: Vector, _end_position: any, cast_time: number, range: number, hit_radius: number, speed: number, filter_func: function, check_backward: any, debug: any, disable_calc_forward_by_move_direction: boolean) -> boolean	helpers/ZHelpers.lua:38
+function	ZHelpers:get_attack_cooldown_left_time(npc: userdata) -> number	helpers/ZHelpers.lua:46
+function	ZHelpers:get_attack_phase_left_time(npc: userdata) -> number	helpers/ZHelpers.lua:54
+function	ZHelpers:get_duration_amp(target: any) -> number	helpers/ZHelpers.lua:63
+function	ZHelpers:get_order_caster(order_data: any) -> any, any	helpers/ZHelpers.lua:72
+function	ZHelpers:get_predicted_spell_duration(caster: userdata, target: any, base_duration: number) -> number	helpers/ZHelpers.lua:82
+function	ZHelpers:get_status_resistance(target: any) -> number	helpers/ZHelpers.lua:90
+function	ZHelpers:get_thinkers(ability_name: string, owner: userdata, team: integer) -> table	helpers/ZHelpers.lua:100
+function	ZHelpers:is_attack_activity(activity: any, animation_name: string) -> boolean	helpers/ZHelpers.lua:109
+function	ZHelpers:is_enemy_near(position: Vector, radius: number, include_couriers: boolean) -> boolean	helpers/ZHelpers.lua:120
+function	ZHelpers:is_in_aoe_area(check_position: any, center_position: any, radius: number, debug: any) -> boolean	helpers/ZHelpers.lua:131
+function	ZHelpers:is_in_linear_area(check_position: any, start_pos: Vector, direction: Vector, range: number, start_radius: number, end_radius: number, debug: any) -> boolean	helpers/ZHelpers.lua:145
+function	ZHelpers:position_clamp(my_pos: Vector, cast_position: Vector, cast_range: number, radius: number, try_extend: any) -> number|nil	helpers/ZHelpers.lua:158
+module	__XKeyValues	helpers/__XKeyValues.lua:4
+function	__XKeyValues:__tostring() -> any	helpers/__XKeyValues.lua:12
+function	__XKeyValues:Append(child: any) -> __XKeyValues	helpers/__XKeyValues.lua:20
+function	__XKeyValues:Clone() -> __XKeyValues	helpers/__XKeyValues.lua:27
+function	__XKeyValues:constructor(key: any, [default_value: any])	helpers/__XKeyValues.lua:35
+function	__XKeyValues:CreateChild(key: any, value: any) -> __XKeyValues	helpers/__XKeyValues.lua:44
+function	__XKeyValues:Delete(child: any) -> any	helpers/__XKeyValues.lua:52
+function	__XKeyValues:Find(filter: any) -> any	helpers/__XKeyValues.lua:60
+function	__XKeyValues:FindAll(filter: any) -> any	helpers/__XKeyValues.lua:68
+function	__XKeyValues:FindAllKeys(...: any) -> any	helpers/__XKeyValues.lua:76
+function	__XKeyValues:FindID(id: any) -> any	helpers/__XKeyValues.lua:84
+function	__XKeyValues:FindIDTraverse(id: any) -> any	helpers/__XKeyValues.lua:92
+function	__XKeyValues:FindKey(key: any) -> any	helpers/__XKeyValues.lua:100
+function	__XKeyValues:FindTraverse(filter: any) -> any	helpers/__XKeyValues.lua:108
+function	__XKeyValues:Format(tab: any, max_length: any) -> string	helpers/__XKeyValues.lua:117
+function	__XKeyValues:Free() -> __XKeyValues	helpers/__XKeyValues.lua:124
+function	__XKeyValues:GetBaseFilePath() -> any	helpers/__XKeyValues.lua:131
+function	__XKeyValues:GetBaseList() -> any	helpers/__XKeyValues.lua:138
+function	__XKeyValues:GetChildCount() -> number	helpers/__XKeyValues.lua:145
+function	__XKeyValues:GetChildren() -> table	helpers/__XKeyValues.lua:152
+function	__XKeyValues:GetFilename() -> any	helpers/__XKeyValues.lua:159
+function	__XKeyValues:GetFirstChild() -> __XKeyValues|nil	helpers/__XKeyValues.lua:166
+function	__XKeyValues:GetLastChild() -> __XKeyValues|nil	helpers/__XKeyValues.lua:173
+function	__XKeyValues:HasChildren() -> boolean	helpers/__XKeyValues.lua:180
+function	__XKeyValues:ID() -> any	helpers/__XKeyValues.lua:187
+function	__XKeyValues:Insert(child: any, index: integer) -> __XKeyValues	helpers/__XKeyValues.lua:196
+function	__XKeyValues:IsBase() -> boolean	helpers/__XKeyValues.lua:203
+function	__XKeyValues:IsRoot() -> boolean	helpers/__XKeyValues.lua:210
+function	__XKeyValues:Key(key: any) -> any	helpers/__XKeyValues.lua:218
+function	__XKeyValues:Parent() -> any	helpers/__XKeyValues.lua:225
+function	__XKeyValues:Save(otherFilename: any) -> any, any	helpers/__XKeyValues.lua:235
+function	__XKeyValues:SetFilename(filename: string) -> __XKeyValues	helpers/__XKeyValues.lua:243
+function	__XKeyValues:ToTable() -> any	helpers/__XKeyValues.lua:250
+function	__XKeyValues:Value(value: any) -> string	helpers/__XKeyValues.lua:258
+module	__XKeyValuesComments	helpers/__XKeyValuesComments.lua:4
+function	__XKeyValuesComments:AppendComment(comment: any) -> __XKeyValuesComments	helpers/__XKeyValuesComments.lua:13
+function	__XKeyValuesComments:constructor(comments: any, endOfLineComment: any)	helpers/__XKeyValuesComments.lua:21
+function	__XKeyValuesComments:EndOfLineComment(end_of_line_comment: any) -> any	helpers/__XKeyValuesComments.lua:29
+function	__XKeyValuesComments:GetComments() -> any	helpers/__XKeyValuesComments.lua:36
+function	__XKeyValuesComments:HasComments() -> boolean	helpers/__XKeyValuesComments.lua:43
+function	__XKeyValuesComments:HasEndOfLineComment() -> boolean	helpers/__XKeyValuesComments.lua:50
+function	__XKeyValuesComments:SetComments(comments: any) -> __XKeyValuesComments	helpers/__XKeyValuesComments.lua:58
+module	__XVectorTarget	helpers/__XVectorTarget.lua:4
+function	__XVectorTarget:Auto(auto: any) -> any	helpers/__XVectorTarget.lua:13
+function	__XVectorTarget:Color(color: Color) -> Color	helpers/__XVectorTarget.lua:21
+function	__XVectorTarget:constructor(position: Vector, color: Color)	helpers/__XVectorTarget.lua:29
+function	__XVectorTarget:Destroy(cancelled: any)	helpers/__XVectorTarget.lua:36
+function	__XVectorTarget:Destroyed() -> boolean	helpers/__XVectorTarget.lua:43
+function	__XVectorTarget:EndPosition(end_position: any) -> any	helpers/__XVectorTarget.lua:51
+function	__XVectorTarget:EndWidth(end_width: any) -> number	helpers/__XVectorTarget.lua:59
+function	__XVectorTarget:FixedLength(fixed_length: any) -> number	helpers/__XVectorTarget.lua:67
+function	__XVectorTarget:MaxLength(max_length: any) -> number	helpers/__XVectorTarget.lua:75
+function	__XVectorTarget:NormalizedEndPosition() -> any	helpers/__XVectorTarget.lua:82
+function	__XVectorTarget:SetDestroyCallback(callback: function)	helpers/__XVectorTarget.lua:89
+function	__XVectorTarget:StartPosition(start_position: Vector) -> Vector	helpers/__XVectorTarget.lua:97
+function	__XVectorTarget:StartWidth(start_width: any) -> number	helpers/__XVectorTarget.lua:105
+function	__XVectorTarget:Width(start_width: any, end_width: any) -> number, number	helpers/__XVectorTarget.lua:115

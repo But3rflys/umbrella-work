@@ -16,15 +16,13 @@ GameRules.GetGameStartTime() -> number
 GameRules.GetGameEndTime() -> number
   Returns game end time or 0 if game is not end yet.
 GameRules.GetGameLoadTime() -> number
-  No idea what this function does. Returns 0 in all cases what I've tested.
+  В исходном примере всегда возвращала 0. Назначение не уточнено.
 GameRules.GetGameTime() -> number
   ! Can be used to calculate time in an in-game timer. See the example.
   Returns the current game time. Starts counting from pregame state.
 ```lua
-local game_time = GameRules.GetGameTime();
-local ingame_timer = game_time - GameRules.GetGameStartTime();
-Log.Write(string.format("Current time: %d:%02d", math.floor(ingame_timer / 60),
-math.floor(ingame_timer % 60)))
+local elapsed = math.floor(GameRules.GetGameTime() - GameRules.GetGameStartTime())
+local clock_text = string.format("%d:%02d", elapsed // 60, elapsed % 60)
 ```
 GameRules.IsPaused() -> boolean
   Returns true if game is paused.
@@ -53,18 +51,9 @@ GameRules.GetBadScanCD() -> number
   ! Could be less than current game time if scan is already available.
   Returns game time when next dire scan will be available.
 GameRules.GetGoodScanCharges() -> integer
-  Returns current radiant scan charges.
-GameRules.GetGoodScanCharges() -> integer
-  Returns current dire scan charges.
+  Число доступных сканирований Radiant. Для Dire отдельная сигнатура в справочнике не подтверждена.
 GameRules.GetStockCount(item_id: integer, [team: Enum.TeamNum = Enum.TeamNum.TEAM_RADIANT]) -> integer
-  ! Item id can be found in assets/data/items.json file in cheat folder.
-  Returns amount of remaining items in shop by item id.
-  team: - Optional. Default is local player's team.
-```lua
--- "item_ward_observer": {
---     "ID": "42",
-Log.Write("Observers available: " .. GameRules.GetStockCount(42))
-```
+  Возвращает остаток предмета в магазине. Выбор команды и пример с ID предмета см. в [Item.GetStockCount](Item.md).
 GameRules.GetNextCycleTime() -> number, boolean
   Return time remaining to the next cycle.
 GameRules.GetDaytimeStart() -> number

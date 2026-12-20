@@ -2,17 +2,16 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
-using System.Text;
 using System.Text.RegularExpressions;
 
 namespace LuaTool
 {
     public static class Checker
     {
-        public static int Run(string path, string apiDir, string against)
+        public static int Run(string path, string apiDir, string against, string dataDir, bool strict, bool json, bool explain)
         {
-            SourceFile file = SourceFile.Read(path);
-            string source = file.Text;
+            string source = SourceFile.Read(path).Text;
+            var report = new CheckReport(path, dataDir, source, explain);
             Parser parser;
             Lexer lexer;
             Block root;
@@ -22,25 +21,24 @@ namespace LuaTool
             }
             catch (LuaSyntaxException ex)
             {
-                Console.WriteLine("SYNTAX: FAIL: line " + ex.Line + ": " + ex.Message);
-                Console.WriteLine("WARN: fix the syntax error first, the other checks need a file that loads");
-                Console.WriteLine("RESULT: 1 warnings");
-                return 1;
+                report.Error = ex;
+                report.Skipped.Add("fix the syntax error before running the remaining checks");
+                return report.Write(strict, json);
             }
 
             Api api = Api.Load(apiDir);
             Analysis a = new Analysis(api);
             a.Run(root);
 
-            List<string> warn = new List<string>();
-            List<string> info = new List<string>();
+            List<string> warn = report.Warnings;
+            List<string> info = report.Info;
             HashSet<string> seen = new HashSet<string>();
 
             if (a.LocalizerStat == null)
             {
                 warn.Add(a.CallsGlobalQLocalization
-                    ? "localizer is not embedded, the script needs a separate !_qLocalizer.lua: run luatool migrate on this file"
-                    : "localizer is not embedded: run luatool migrate on this file");
+                    ? "localizer is not embedded, the script needs a separate !_qLocalizer.lua: review migrate --dry-run before converting"
+                    : "localizer is not embedded: review migrate --dry-run before converting");
             }
             else if (a.DictCall == null && a.NewCalls.Count == 0) warn.Add("localizer is embedded but unused: add local localization = qLocalization.new({ en = {...}, ru = {...} })");
             else if (!a.HasWrapLibrary && a.NewCalls.Count <= 1) warn.Add("Menu is not wrapped: add local Menu = " + (a.LocVar ?? "localization") + ".WrapLibrary(Menu) under the dictionary");
@@ -60,12 +58,8 @@ namespace LuaTool
                 langs.Add(e.Lang);
                 if (e.Path.IndexOf('.') >= 0) nested = true;
             }
-            if (nested) warn.Add("line " + a.DictCall.Line + ": dictionary keys are nested or dotted, widget names with dots are not saved: run luatool migrate to flatten them");
-            if (a.Languages.Count > 0)
-            {
-                if (!a.Languages.Contains("en")) warn.Add("no en table: en is the fallback language");
-                if (!a.Languages.Contains("ru")) warn.Add("no ru table: every script ships en and ru");
-            }
+            if (nested) warn.Add("line " + a.DictCall.Line + ": dictionary keys are nested or dotted, widget names with dots are not saved: preview migrate --dry-run before flattening");
+            TranslationChecks.Validate(a, report);
             int langCount = Math.Max(1, a.Languages.Count);
 
             HashSet<string> usedKeys = new HashSet<string>();
@@ -123,14 +117,14 @@ namespace LuaTool
                 if (v.Length == 0) continue;
                 Put(groups, seen, "plain", lit.Line, "line " + lit.Line + ": '" + Util.Short(v) + "' is plain text, use a translation key");
             }
-            Flush(warn, groups, "dot", "menu names have a dot, settings will not be saved: run luatool migrate to flatten them");
+            Flush(warn, groups, "dot", "menu names have a dot, settings will not be saved: preview migrate --dry-run before flattening");
             Flush(warn, groups, "key", "keys have no translation");
             Flush(warn, groups, "plain", "menu texts are plain text instead of translation keys");
-            List<string> partial = usedKeys.Where(k => defined[k].Count < langCount).OrderBy(k => k, StringComparer.Ordinal).ToList();
+            List<string> partial = defined.Keys.Where(k => defined[k].Count < langCount).OrderBy(k => k, StringComparer.Ordinal).ToList();
             if (partial.Count <= 5)
             {
                 foreach (string key in partial)
-                    warn.Add("key '" + key + "' is translated in " + defined[key].Count + " of " + langCount + " languages (missing " + string.Join(", ", a.Languages.Where(l => !defined[key].Contains(l)).ToArray()) + ")");
+                    warn.Add("line " + a.Entries.First(e => e.Path == key).Value.Line + ": key '" + key + "' is translated in " + defined[key].Count + " of " + langCount + " languages (missing " + string.Join(", ", a.Languages.Where(l => !defined[key].Contains(l)).ToArray()) + ")");
             }
             else
             {
@@ -147,7 +141,7 @@ namespace LuaTool
                 else Add(warn, seen, "line " + f.Line + ": " + f.Text);
             }
 
-            if (a.DashLines.Count > 0) warn.Add("long dash on lines " + string.Join(", ", a.DashLines.OrderBy(x => x).Take(10).Select(x => x.ToString()).ToArray()) + ": use a comma or a period");
+            if (a.DashLines.Count > 0) warn.Add("long dash on lines " + string.Join(", ", a.DashLines.OrderBy(x => x).Take(10).Select(x => x.ToString()).ToArray()) + ": use a hyphen, comma or period");
             if (a.AiBridgeUnguardedLine > 0) warn.Add("line " + a.AiBridgeUnguardedLine + ": ai_bridge exists only with qMCP, without it this line throws an error: use Log.Write behind a debug switch");
             else if (a.UsesAiBridge) warn.Add("line " + a.AiBridgeLine + ": logs go through ai_bridge (qMCP), they are silent without that MCP: use Log.Write behind a debug switch");
             if (api.Loaded)
@@ -155,7 +149,7 @@ namespace LuaTool
                 foreach (KeyValuePair<string, int> use in a.GlobalReads.OrderBy(x => x.Value))
                 {
                     string name = use.Key;
-                    if (a.GlobalDefs.Contains(name) || a.Guarded.Contains(name) || LuaGlobals.Contains(name) || api.Globals.Contains(name) || api.Modules.ContainsKey(name)) continue;
+                    if (a.GlobalDefs.Contains(name) || a.Guarded.Contains(name) || LuaGlobals.Contains(name) || api.Globals.Contains(name)) continue;
                     int callLine;
                     bool called = a.GlobalCalls.TryGetValue(name, out callLine);
                     int line = called ? Math.Min(use.Value, callLine) : use.Value;
@@ -174,7 +168,7 @@ namespace LuaTool
                 }
             }
 
-            CheckGameNames(path, a, warn, info, seen);
+            CheckGameNames(a, report, seen);
             if (against != null) CompareMenus(against, api, a, warn);
 
             int comments = 0;
@@ -193,15 +187,20 @@ namespace LuaTool
             {
                 if (fl.Value > 150) warn.Add("function at line " + fl.Key + " has " + fl.Value + " locals, the limit is 200");
             }
+            if (a.ExtendedCalls.Count > 0)
+                info.Add("extended API: " + string.Join(", ", a.ExtendedCalls.OrderBy(x => x).Take(5).ToArray()) +
+                    (a.ExtendedCalls.Count > 5 ? " and " + (a.ExtendedCalls.Count - 5) + " more" : "") + ". Verify availability in the target build.");
             if (a.UsesPolyLine) info.Add("Render.PolyLine closes the path: last point is joined to the first");
-            if (!api.Loaded) info.Add("API reference not found next to the tool, calls were not checked against it");
-
-            Console.WriteLine("SYNTAX: OK (Lua 5.4)");
-            Console.WriteLine("KEYS: " + usedKeys.Count + " used, languages: " + string.Join(", ", a.Languages.ToArray()));
-            foreach (string w in warn) Console.WriteLine("WARN: " + w);
-            foreach (string i in info) Console.WriteLine("INFO: " + i);
-            Console.WriteLine("RESULT: " + warn.Count + " warnings");
-            return 0;
+            if (!api.Loaded) report.Skipped.Add("API reference unavailable, API calls and global names were not checked");
+            else
+            {
+                if (api.Callbacks.Count == 0) report.Skipped.Add("missing callback declarations");
+                if (api.Enums.Count == 0) report.Skipped.Add("missing enum declarations");
+                if (api.MenuMethods.Count == 0) report.Skipped.Add("missing menu declarations");
+            }
+            report.Used = usedKeys.Count;
+            report.Languages = a.Languages;
+            return report.Write(strict, json);
         }
 
         static readonly HashSet<string> LuaGlobals = new HashSet<string>
@@ -209,13 +208,13 @@ namespace LuaTool
             "assert", "collectgarbage", "dofile", "error", "getmetatable", "ipairs", "load", "loadfile", "next", "pairs",
             "pcall", "print", "rawequal", "rawget", "rawlen", "rawset", "require", "select", "setmetatable", "tonumber",
             "tostring", "type", "xpcall", "unpack", "qLocalization", "ai_bridge", "Enum", "Menu",
-            "string", "table", "math", "os", "io", "coroutine", "utf8", "debug", "package", "_VERSION", "_ENV"
+            "string", "table", "math", "os", "io", "coroutine", "utf8", "debug", "package", "_VERSION", "_ENV", "_G", "db"
         };
 
         static readonly Regex ItemLiteral = new Regex(@"^item_[a-z0-9_]+$");
         static readonly Regex UnitLiteral = new Regex(@"^npc_dota_[a-z0-9_]+$");
 
-        static void CheckGameNames(string path, Analysis a, List<string> warn, List<string> info, HashSet<string> seen)
+        static void CheckGameNames(Analysis a, CheckReport report, HashSet<string> seen)
         {
             List<KeyValuePair<string, StringExpr>> names = new List<KeyValuePair<string, StringExpr>>(a.GameNames);
             HashSet<StringExpr> named = new HashSet<StringExpr>(names.Select(x => x.Value));
@@ -226,19 +225,28 @@ namespace LuaTool
                 else if (UnitLiteral.IsMatch(s.Value)) names.Add(new KeyValuePair<string, StringExpr>("unit", s));
             }
             if (names.Count == 0) return;
-            GameData.Index index = GameData.LoadIndex(Path.GetDirectoryName(Path.GetFullPath(path)));
+            int custom = names.RemoveAll(x => x.Value.Value.EndsWith("_custom", StringComparison.Ordinal));
+            if (custom > 0) report.Info.Add(custom + " custom names ending in _custom were not checked against standard game data");
+            if (names.Count == 0) return;
+            if (report.Data == null)
+                report.Data = GameData.Resolve(Path.GetDirectoryName(Path.GetFullPath(report.File)), null, null);
+            GameData.Index index = GameData.LoadIndex(report.Data);
             if (index == null)
             {
-                info.Add("game data (%cheat_dir%/assets/data) not found next to the script, ability and item names were not checked");
+                report.Skipped.Add("game data unavailable, run doctor or pass --data DIR");
                 return;
             }
             Dictionary<string, List<KeyValuePair<int, string>>> groups = new Dictionary<string, List<KeyValuePair<int, string>>>();
-            int custom = 0;
             foreach (KeyValuePair<string, StringExpr> n in names)
             {
                 string v = n.Value.Value;
                 int line = n.Value.Line;
-                if (v.Contains("_custom")) { custom++; continue; }
+                string required = n.Key == "unit" && v.StartsWith("npc_dota_hero_", StringComparison.Ordinal) ? "hero" : n.Key;
+                if (required != "special" && !index.Loaded.Contains(required))
+                {
+                    Add(report.Skipped, seen, "missing " + required + " data, names of that type were not checked");
+                    continue;
+                }
                 IEnumerable<string> pool;
                 string what;
                 bool ok;
@@ -257,16 +265,40 @@ namespace LuaTool
                         pool = index.Abilities.Concat(index.Items); what = "ability";
                         break;
                     default:
-                        ok = index.Special.Contains(v);
-                        pool = index.Special; what = "special value (AbilityValues key)";
+                        string owner;
+                        HashSet<string> owned;
+                        if (a.SpecialOwners.TryGetValue(n.Value, out owner))
+                        {
+                            if (!index.ByOwner.TryGetValue(owner, out owned))
+                            {
+                                if (!owner.EndsWith("_custom", StringComparison.Ordinal))
+                                    Add(report.Skipped, seen, "cannot verify special values for unknown ability or item '" + owner + "'");
+                                continue;
+                            }
+                            HashSet<string> inherited;
+                            bool fromBase = index.ByOwner.TryGetValue("ability_base", out inherited) && inherited.Contains(v);
+                            ok = owned.Contains(v) || fromBase;
+                            pool = owned;
+                            what = "AbilityValues key for " + owner;
+                        }
+                        else
+                        {
+                            ok = index.Special.Contains(v);
+                            if (!ok && !index.Loaded.Contains("item"))
+                            {
+                                Add(report.Skipped, seen, "missing item data, cannot verify all special values");
+                                continue;
+                            }
+                            pool = index.Special;
+                            what = "special value (AbilityValues key)";
+                        }
                         break;
                 }
                 if (ok) continue;
                 string close = Api.Suggest(v, pool);
                 Put(groups, seen, "game", line, "line " + line + ": " + what + " '" + v + "' is not in the game data" + (close != null ? " (did you mean '" + close + "'?)" : "") + ": look it up with luatool data find");
             }
-            Flush(warn, groups, "game", "ability, item or unit names are not in the game data: look them up with luatool data find");
-            if (custom > 0) info.Add(custom + " names of a custom game mode (..._custom) were not checked: the Dota 2 game data does not have them");
+            Flush(report.Warnings, groups, "game", "ability, item or unit names are not in the game data: look them up with luatool data find");
         }
 
         static void CompareMenus(string oldPath, Api api, Analysis current, List<string> warn)
@@ -285,10 +317,16 @@ namespace LuaTool
             }
             Analysis old = new Analysis(api);
             old.Run(oldRoot);
-            HashSet<string> now = new HashSet<string>(MenuNames(current));
-            List<string> gone = MenuNames(old).Distinct().Where(n => !now.Contains(n)).ToList();
+            var now = MenuNames(current).GroupBy(x => x).ToDictionary(g => g.Key, g => g.Count());
+            var gone = new List<string>();
+            foreach (string entry in MenuNames(old))
+            {
+                int count;
+                if (now.TryGetValue(entry, out count) && count > 0) now[entry]--;
+                else gone.Add(entry);
+            }
             if (gone.Count > 0)
-                warn.Add(gone.Count + " menu names from the old version are gone: " + string.Join(", ", gone.Take(20).Select(g => "'" + g + "'").ToArray()) + (gone.Count > 20 ? ", ..." : "") + ". Players lose the saved settings and key binds of these items: keep the old names or warn them");
+                warn.Add(gone.Count + " menu entries were removed, moved or changed type: " + string.Join(", ", gone.Take(20).Select(g => "'" + g + "'").ToArray()) + (gone.Count > 20 ? ", ..." : "") + ". Saved settings or binds may reset. Keep the original paths or warn players");
         }
 
         static IEnumerable<string> MenuNames(Analysis a)
@@ -297,7 +335,7 @@ namespace LuaTool
             {
                 if (u.Kind != "tab" && u.Kind != "create" && u.Kind != "name") continue;
                 StringExpr lit = u.Arg as StringExpr;
-                if (lit != null && lit.Value.Length > 0 && !a.InLocalizer(lit)) yield return lit.Value;
+                if (lit != null && lit.Value.Length > 0 && !a.InLocalizer(lit)) yield return u.MenuPath ?? lit.Value;
             }
         }
 
@@ -326,103 +364,6 @@ namespace LuaTool
             int[] lines = list.Select(x => x.Key).Distinct().OrderBy(x => x).ToArray();
             string shown = string.Join(", ", lines.Take(12).Select(x => x.ToString()).ToArray()) + (lines.Length > 12 ? ", ..." : "");
             warn.Add(list.Count + " " + summary + " (lines " + shown + ")");
-        }
-
-        public static int Log(string path)
-        {
-            string full = Path.GetFullPath(path);
-            string name = Path.GetFileName(full);
-            string scripts = Path.GetDirectoryName(full);
-            string cheat = scripts != null ? Path.GetDirectoryName(scripts) : null;
-            string logFile = cheat != null ? Path.Combine(cheat, "debug.log") : null;
-            if (logFile == null || !File.Exists(logFile))
-            {
-                Console.WriteLine("LOG not found: " + (logFile ?? "?") + " (the script has to sit in the Umbrella scripts folder)");
-                return 0;
-            }
-            string text;
-            using (FileStream fs = new FileStream(logFile, FileMode.Open, FileAccess.Read, FileShare.ReadWrite))
-            using (StreamReader r = new StreamReader(fs, new UTF8Encoding(false)))
-            {
-                text = r.ReadToEnd();
-            }
-            string[] lines = text.Replace("\r\n", "\n").Split('\n');
-            List<int> marks = new List<int>();
-            for (int i = 0; i < lines.Length; i++) if (lines[i].Contains("Reload ScriptSystem")) marks.Add(i);
-            int start = 0;
-            if (marks.Count >= 2) start = marks[marks.Count - 2] + 1;
-            else if (lines.Length > 500) start = lines.Length - 500;
-            List<string> blocks = new List<string>();
-            int k = start;
-            while (k < lines.Length)
-            {
-                if (lines[k].Contains("[Lua Error]"))
-                {
-                    StringBuilder block = new StringBuilder(lines[k]);
-                    int j = k + 1;
-                    while (j < lines.Length && (lines[j].StartsWith("\t") || lines[j].StartsWith(" ") || lines[j].StartsWith("stack traceback") || lines[j].Contains("[Lua Error]")))
-                    {
-                        if (lines[j].Contains("[Lua Error]") && !lines[j].Contains("dofile")) break;
-                        block.Append('\n').Append(lines[j]);
-                        j++;
-                    }
-                    blocks.Add(block.ToString());
-                    k = j;
-                }
-                else k++;
-            }
-            List<string> own = blocks.Where(b => b.IndexOf(name, StringComparison.OrdinalIgnoreCase) >= 0).ToList();
-            int other = blocks.Count - own.Count;
-            Console.WriteLine("LOG " + logFile + " (since the previous script reload)");
-            Console.WriteLine(own.Count == 0 ? "ERRORS: none for " + name : "ERRORS:");
-            foreach (var g in own.GroupBy(b => b).Take(15))
-            {
-                Console.WriteLine((g.Count() > 1 ? "[x" + g.Count() + "] " : "") + g.Key);
-            }
-            if (other > 0) Console.WriteLine("(" + other + " errors from other scripts skipped)");
-
-            string script = File.Exists(full) ? SourceFile.Read(full).Text : "";
-            List<string> literals = Literals(script);
-            List<string> tags = literals.Select(s => TagPattern.Match(s)).Where(m => m.Success).Select(m => m.Value).Where(t => t != "[qLocalization]").Distinct().ToList();
-            List<string> ownLines = new List<string>();
-            List<string> images = new List<string>();
-            List<string> prefixes = literals.Where(s => s.StartsWith("panorama/", StringComparison.OrdinalIgnoreCase)).Select(s => s.ToLowerInvariant()).Distinct().ToList();
-            for (int i = start; i < lines.Length; i++)
-            {
-                string l = lines[i].Trim();
-                if (l.Length == 0) continue;
-                if (tags.Any(t => l.StartsWith(t, StringComparison.Ordinal))) ownLines.Add(l);
-                int at = l.IndexOf(ImageMiss, StringComparison.Ordinal);
-                if (at >= 0)
-                {
-                    string img = l.Substring(at + ImageMiss.Length).Trim().Replace('\\', '/');
-                    string low = img.ToLowerInvariant();
-                    if (prefixes.Any(p => low.StartsWith(p, StringComparison.Ordinal) || low == p) && !images.Contains(img)) images.Add(img);
-                }
-            }
-            if (tags.Count == 0) Console.WriteLine("SCRIPT LINES: the script has no [Tag] log lines to look for");
-            else
-            {
-                Console.WriteLine("SCRIPT LINES " + string.Join(" ", tags.ToArray()) + ": " + ownLines.Count + (ownLines.Count > 40 ? ", last 40 below" : ""));
-                List<IGrouping<string, string>> grouped = ownLines.GroupBy(x => x).ToList();
-                foreach (var g in grouped.Skip(Math.Max(0, grouped.Count - 40)))
-                    Console.WriteLine((g.Count() > 1 ? "[x" + g.Count() + "] " : "") + g.Key);
-            }
-            Console.WriteLine("IMAGES NOT FOUND: " + (images.Count == 0 ? "none from this script's paths" : images.Count.ToString()));
-            foreach (string img in images.Take(15)) Console.WriteLine(img);
-            if (images.Count > 15) Console.WriteLine("... " + (images.Count - 15) + " more");
-            return 0;
-        }
-
-        const string ImageMiss = "Failed to load image from DOTA dir:";
-        static readonly Regex TagPattern = new Regex(@"^\[[A-Za-z][A-Za-z0-9 _\-\.]{0,39}\]");
-
-        static List<string> Literals(string text)
-        {
-            List<string> result = new List<string>();
-            foreach (Match m in Regex.Matches(text, "\"((?:[^\"\\\\\\r\\n]|\\\\.)*)\"|'((?:[^'\\\\\\r\\n]|\\\\.)*)'"))
-                result.Add(m.Groups[1].Success ? m.Groups[1].Value : m.Groups[2].Value);
-            return result;
         }
     }
 }

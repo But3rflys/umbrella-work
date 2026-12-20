@@ -1,0 +1,236 @@
+kq7v/Umbrella-API	b768e793e7038574dce91313f58283147c3fa3c8	235
+function	HTTP.BuildJWT(header: string, payload: string, key: string) -> string	integrations/HTTP.lua:14
+function	HTTP.GetServerTime() -> number	integrations/HTTP.lua:20
+module	Overwolf	integrations/Overwolf.lua:4
+field	Overwolf.AllPlayers: table	integrations/Overwolf.lua:20
+field	Overwolf.Color: any	integrations/Overwolf.lua:21
+field	Overwolf.Colors: table	integrations/Overwolf.lua:22
+field	Overwolf.CurrentInterval: number	integrations/Overwolf.lua:23
+field	Overwolf.CurrentLanguage: string	integrations/Overwolf.lua:24
+field	Overwolf.Debug: any	integrations/Overwolf.lua:25
+field	Overwolf.Fonts: table	integrations/Overwolf.lua:26
+field	Overwolf.LanguagesDictionary: table	integrations/Overwolf.lua:27
+field	Overwolf.LobbyBans: table	integrations/Overwolf.lua:28
+field	Overwolf.LobbyCreationTime: number	integrations/Overwolf.lua:29
+field	Overwolf.Menu: any	integrations/Overwolf.lua:30
+field	Overwolf.MenuTypes: any	integrations/Overwolf.lua:31
+field	Overwolf.ScaleMultiplier: number	integrations/Overwolf.lua:32
+field	Overwolf.SpamHeroes: any	integrations/Overwolf.lua:33
+field	Overwolf.Theme: any	integrations/Overwolf.lua:34
+field	Overwolf.WasOpenOnce: boolean	integrations/Overwolf.lua:35
+function	Overwolf.CreateEmptyPlayer(steamId: any, playerId: any)	integrations/Overwolf.lua:43
+function	Overwolf.GetAccountIds() -> any	integrations/Overwolf.lua:49
+function	Overwolf.GetLocalPlayerId() -> any	integrations/Overwolf.lua:55
+function	Overwolf.GetPlayerIdBySteamId(steamId: any) -> integer|nil	integrations/Overwolf.lua:62
+function	Overwolf.OnCustomOptionChange(option_id: any, new_value: any)	integrations/Overwolf.lua:69
+function	Overwolf.OnFrame()	integrations/Overwolf.lua:74
+function	Overwolf.OnGameEnd()	integrations/Overwolf.lua:79
+function	Overwolf.OnGCMessage(msg: any)	integrations/Overwolf.lua:85
+function	Overwolf.OnKeyEvent(obj: any) -> boolean	integrations/Overwolf.lua:92
+function	Overwolf.OnTextInput(key: any)	integrations/Overwolf.lua:98
+function	Overwolf.OnUpdateEx()	integrations/Overwolf.lua:103
+function	Overwolf.ParsePlayerBans() -> any	integrations/Overwolf.lua:109
+function	Overwolf.RefreshEnemyTeams()	integrations/Overwolf.lua:114
+function	Overwolf.ResetPlayers()	integrations/Overwolf.lua:119
+function	Overwolf.SleepReady(sleep: any, lastTick: any) -> boolean	integrations/Overwolf.lua:127
+function	Overwolf.StartRequest(account_ids: any)	integrations/Overwolf.lua:133
+module	Overwolf.ColorTheme	integrations/Overwolf/ColorTheme.lua:4
+function	Overwolf.ColorTheme.SetColorTheme(theme: any)	integrations/Overwolf/ColorTheme.lua:11
+module	Overwolf.ContextMenu	integrations/Overwolf/ContextMenu.lua:4
+function	Overwolf.ContextMenu:Create(lines: any, pos: Vec2, minW: any, marginW: any, marginH: any, noTriangle: any, bg: any, outline: any, buttonBg: any, buttonOutline: any) -> any	integrations/Overwolf/ContextMenu.lua:22
+module	Overwolf.DonutTooltip	integrations/Overwolf/DonutTooltip.lua:4
+function	Overwolf.DonutTooltip:Create(player_info: table, pos: Vec2, minW: any) -> any	integrations/Overwolf/DonutTooltip.lua:15
+function	Overwolf.DonutTooltip:draw()	integrations/Overwolf/DonutTooltip.lua:21
+module	Overwolf.Footer	integrations/Overwolf/Footer.lua:4
+function	Overwolf.Footer:DrawIcon(image: any, start: any, height: number, link: any) -> number	integrations/Overwolf/Footer.lua:16
+function	Overwolf.Footer:new(isCheatMode: any) -> table|nil	integrations/Overwolf/Footer.lua:24
+function	Overwolf.Footer:Render(start: any, size: any, bounds: any)	integrations/Overwolf/Footer.lua:33
+function	Overwolf.Footer:RenderIconPart(start: any, height: number)	integrations/Overwolf/Footer.lua:41
+function	Overwolf.Footer:RenderTextPart(start: any, height: number)	integrations/Overwolf/Footer.lua:49
+module	Overwolf.HTTP	integrations/Overwolf/HTTP.lua:4
+function	Overwolf.HTTP.GenerateJWT() -> string	integrations/Overwolf/HTTP.lua:11
+function	Overwolf.HTTP.OverwolfRequest(Ids: any)	integrations/Overwolf/HTTP.lua:17
+function	Overwolf.HTTP.OverwolfResponse(responseObject: any, Ids: any, used_idx: any, attempt: any)	integrations/Overwolf/HTTP.lua:26
+function	Overwolf.HTTP.ProcessPlayers(playersJson: any)	integrations/Overwolf/HTTP.lua:32
+module	Overwolf.Icons	integrations/Overwolf/Icons.lua:4
+function	Overwolf.Icons.GetRankImages(rank: any) -> any	integrations/Overwolf/Icons.lua:12
+function	Overwolf.Icons.GetRankStars(rank: any) -> any	integrations/Overwolf/Icons.lua:19
+function	Overwolf.Icons.GetRoleImage(id: any) -> any	integrations/Overwolf/Icons.lua:26
+module	Overwolf.JSON	integrations/Overwolf/JSON.lua:4
+function	Overwolf.JSON.__tostring() -> any	integrations/Overwolf/JSON.lua:11
+function	Overwolf.JSON:asNumber(arg2: any) -> any	integrations/Overwolf/JSON.lua:20
+function	Overwolf.JSON:decode(arg2: any, arg3: any, arg4: any) -> any	integrations/Overwolf/JSON.lua:31
+function	Overwolf.JSON:encode(arg2: any, arg3: any, arg4: any) -> any	integrations/Overwolf/JSON.lua:42
+function	Overwolf.JSON:encode_pretty(arg2: any, arg3: any, arg4: any) -> any	integrations/Overwolf/JSON.lua:53
+function	Overwolf.JSON:forceNumber(arg2: any) -> any	integrations/Overwolf/JSON.lua:62
+function	Overwolf.JSON:forceString(arg2: any) -> any	integrations/Overwolf/JSON.lua:71
+function	Overwolf.JSON:isNumber(arg2: any) -> any	integrations/Overwolf/JSON.lua:80
+function	Overwolf.JSON:isString(arg2: any) -> any	integrations/Overwolf/JSON.lua:89
+function	Overwolf.JSON:new(arg2: any) -> table|nil	integrations/Overwolf/JSON.lua:98
+function	Overwolf.JSON:newArray(arg2: any) -> any	integrations/Overwolf/JSON.lua:107
+function	Overwolf.JSON:newObject(arg2: any) -> any	integrations/Overwolf/JSON.lua:116
+function	Overwolf.JSON:onDecodeError(arg2: any, arg3: any, arg4: any, arg5: any) -> any	integrations/Overwolf/JSON.lua:128
+function	Overwolf.JSON:onDecodeOfHTMLError(arg2: any, arg3: any, arg4: any, arg5: any) -> any	integrations/Overwolf/JSON.lua:140
+function	Overwolf.JSON:onDecodeOfNilError(arg2: any, arg3: any, arg4: any, arg5: any) -> any	integrations/Overwolf/JSON.lua:152
+function	Overwolf.JSON:onEncodeError(arg2: any, arg3: any) -> any	integrations/Overwolf/JSON.lua:162
+function	Overwolf.JSON:onTrailingGarbage(arg2: any, arg3: any, arg4: any, arg5: any) -> any	integrations/Overwolf/JSON.lua:174
+module	Overwolf.LevelChanger	integrations/Overwolf/LevelChanger.lua:4
+function	Overwolf.LevelChanger.OnFrame()	integrations/Overwolf/LevelChanger.lua:10
+function	Overwolf.LevelChanger.ParseTogglerFromJson(is_enabled: boolean) -> any	integrations/Overwolf/LevelChanger.lua:17
+module	Overwolf.MainWindow	integrations/Overwolf/MainWindow.lua:4
+module	Overwolf.MainWindow.CustomMenu	integrations/Overwolf/MainWindow.lua:9
+function	Overwolf.MainWindow.CustomMenu.waitingForToggleKey() -> any	integrations/Overwolf/MainWindow.lua:16
+module	Overwolf.MenuWindow	integrations/Overwolf/MenuWindow.lua:4
+function	Overwolf.MenuWindow.CreateFilledMenu(cheat: any) -> any, table	integrations/Overwolf/MenuWindow.lua:14
+function	Overwolf.MenuWindow.GetCustomOptionValue(name: string, type: any) -> boolean|integer|string|nil	integrations/Overwolf/MenuWindow.lua:22
+function	Overwolf.MenuWindow.SetCustomOptionValue(name: string, type: any, value: any)	integrations/Overwolf/MenuWindow.lua:30
+module	Overwolf.MenuWindow.MenuWindow	integrations/Overwolf/MenuWindow.lua:33
+function	Overwolf.MenuWindow.MenuWindow:addDescription(name: string, tabIndex: integer) -> number	integrations/Overwolf/MenuWindow.lua:43
+function	Overwolf.MenuWindow.MenuWindow:addDivider(tabIndex: integer) -> number	integrations/Overwolf/MenuWindow.lua:51
+function	Overwolf.MenuWindow.MenuWindow:addHeader(name: string, tabIndex: integer) -> number	integrations/Overwolf/MenuWindow.lua:60
+function	Overwolf.MenuWindow.MenuWindow:addInputBox(name: string, defVal: any, option_id: any, tabIndex: integer, afterMargin: any) -> number	integrations/Overwolf/MenuWindow.lua:72
+function	Overwolf.MenuWindow.MenuWindow:addInputBoxBool(name: string, defVal: any, defValBool: any, option_id: any, tabIndex: integer, afterMargin: any) -> number	integrations/Overwolf/MenuWindow.lua:85
+function	Overwolf.MenuWindow.MenuWindow:addOptionBind(name: string, defVal: any, option_id: any, tabIndex: integer, afterMargin: any) -> number	integrations/Overwolf/MenuWindow.lua:97
+function	Overwolf.MenuWindow.MenuWindow:addOptionBool(name: string, defVal: any, option_id: any, desc: any, tabIndex: integer, afterMargin: any) -> number	integrations/Overwolf/MenuWindow.lua:110
+function	Overwolf.MenuWindow.MenuWindow:addOptionBoolColored(name: string, defVal: any, option_id: any, desc: any, out_color: any, color: Color, tabIndex: integer, afterMargin: any) -> number	integrations/Overwolf/MenuWindow.lua:125
+function	Overwolf.MenuWindow.MenuWindow:addOptionCombo(name: string, comboList: any, defVal: any, option_id: any, desc: any, tabIndex: integer, afterMargin: any) -> number	integrations/Overwolf/MenuWindow.lua:139
+function	Overwolf.MenuWindow.MenuWindow:addOptionRadio(name: string, defVal: any, option_id: any, tabIndex: integer, afterMargin: any) -> number	integrations/Overwolf/MenuWindow.lua:151
+function	Overwolf.MenuWindow.MenuWindow:addOptionSlider(name: string, min: number, max: number, defVal: any, option_id: any, tabIndex: integer, afterMargin: any, formatCallback: any) -> number	integrations/Overwolf/MenuWindow.lua:166
+function	Overwolf.MenuWindow.MenuWindow:addOptionSliderBool(name: string, min: number, max: number, defVal: any, defValBool: any, option_id: any, tabIndex: integer, afterMargin: any) -> number	integrations/Overwolf/MenuWindow.lua:181
+function	Overwolf.MenuWindow.MenuWindow:calculateMenuSize() -> Vec2, any	integrations/Overwolf/MenuWindow.lua:189
+function	Overwolf.MenuWindow.MenuWindow:close()	integrations/Overwolf/MenuWindow.lua:195
+function	Overwolf.MenuWindow.MenuWindow:close_all_options()	integrations/Overwolf/MenuWindow.lua:201
+function	Overwolf.MenuWindow.MenuWindow:Create(isCheat: any) -> any	integrations/Overwolf/MenuWindow.lua:209
+function	Overwolf.MenuWindow.MenuWindow:getAnimValue() -> number	integrations/Overwolf/MenuWindow.lua:216
+function	Overwolf.MenuWindow.MenuWindow:getOptionByIndex(index: integer) -> any	integrations/Overwolf/MenuWindow.lua:224
+function	Overwolf.MenuWindow.MenuWindow:isListening() -> boolean	integrations/Overwolf/MenuWindow.lua:231
+function	Overwolf.MenuWindow.MenuWindow:onInput(key: any)	integrations/Overwolf/MenuWindow.lua:238
+function	Overwolf.MenuWindow.MenuWindow:open()	integrations/Overwolf/MenuWindow.lua:244
+function	Overwolf.MenuWindow.MenuWindow:render(position: any, disableClicking: any)	integrations/Overwolf/MenuWindow.lua:252
+function	Overwolf.MenuWindow.MenuWindow:renderBackground(position: any) -> Vec2	integrations/Overwolf/MenuWindow.lua:260
+function	Overwolf.MenuWindow.MenuWindow:renderTabs(position: any) -> number	integrations/Overwolf/MenuWindow.lua:268
+function	Overwolf.MenuWindow.MenuWindow:renderTriangle(position: any)	integrations/Overwolf/MenuWindow.lua:275
+function	Overwolf.MenuWindow.MenuWindow:setTabs(tabs: any)	integrations/Overwolf/MenuWindow.lua:282
+function	Overwolf.MenuWindow.MenuWindow:startAnim()	integrations/Overwolf/MenuWindow.lua:288
+module	Overwolf.Models	integrations/Overwolf/Models.lua:4
+module	Overwolf.Models.EmptyHero	integrations/Overwolf/Models.lua:12
+function	Overwolf.Models.EmptyHero:Create(hero_id: integer) -> any	integrations/Overwolf/Models.lua:21
+module	Overwolf.Models.HeroData	integrations/Overwolf/Models.lua:24
+function	Overwolf.Models.HeroData:Create(hero_id: integer) -> any	integrations/Overwolf/Models.lua:33
+module	Overwolf.Models.PlayerData	integrations/Overwolf/Models.lua:36
+function	Overwolf.Models.PlayerData:Create(steamId: any, playerId: any) -> any	integrations/Overwolf/Models.lua:46
+function	Overwolf.Models.PlayerData:getHeroById(id: any) -> userdata	integrations/Overwolf/Models.lua:54
+function	Overwolf.Models.PlayerData:resetData()	integrations/Overwolf/Models.lua:60
+function	Overwolf.Models.PlayerData:setCurrentHero(hero_id: integer)	integrations/Overwolf/Models.lua:67
+function	Overwolf.Models.PlayerData:setData(matches: any)	integrations/Overwolf/Models.lua:74
+function	Overwolf.Models.PlayerData:setLiteData(recent: any, heroes: table, games: any, wins: any)	integrations/Overwolf/Models.lua:84
+function	Overwolf.Models.PlayerData:setPartyId(id: any)	integrations/Overwolf/Models.lua:91
+function	Overwolf.Models.PlayerData:setPlayerName(player_name: string)	integrations/Overwolf/Models.lua:98
+function	Overwolf.Models.PlayerData:setProfile(profile: any)	integrations/Overwolf/Models.lua:105
+function	Overwolf.Models.PlayerData:setRole(role: any)	integrations/Overwolf/Models.lua:112
+function	Overwolf.Models.PlayerData:setSlot(slot: integer)	integrations/Overwolf/Models.lua:119
+module	Overwolf.Models.RecentMatch	integrations/Overwolf/Models.lua:122
+function	Overwolf.Models.RecentMatch:Create(match: any) -> any	integrations/Overwolf/Models.lua:131
+module	Overwolf.RowsFactory	integrations/Overwolf/RowsFactory.lua:4
+function	Overwolf.RowsFactory.CreateList() -> table	integrations/Overwolf/RowsFactory.lua:13
+function	Overwolf.RowsFactory.SetupHeader() -> any	integrations/Overwolf/RowsFactory.lua:19
+module	Overwolf.RowsFactory.HeaderClass	integrations/Overwolf/RowsFactory.lua:22
+function	Overwolf.RowsFactory.HeaderClass:new() -> table|nil	integrations/Overwolf/RowsFactory.lua:30
+function	Overwolf.RowsFactory.HeaderClass:Render(start: any, bounds: any, width: number)	integrations/Overwolf/RowsFactory.lua:39
+module	Overwolf.RowsFactory.PlayerClass	integrations/Overwolf/RowsFactory.lua:42
+function	Overwolf.RowsFactory.PlayerClass:new(isOdd: any, index: integer) -> table|nil	integrations/Overwolf/RowsFactory.lua:52
+function	Overwolf.RowsFactory.PlayerClass:Render(start: any, bounds: any, player_info: table, is_local: boolean, is_odd: boolean) -> any	integrations/Overwolf/RowsFactory.lua:64
+function	Overwolf.RowsFactory.PlayerClass:RenderBackground(start: any, bounds: any, is_local: boolean, is_odd: boolean)	integrations/Overwolf/RowsFactory.lua:74
+function	Overwolf.RowsFactory.PlayerClass:RenderPlayer(start: any, bounds: any, player_info: table) -> any	integrations/Overwolf/RowsFactory.lua:84
+module	Overwolf.Tooltip	integrations/Overwolf/Tooltip.lua:4
+function	Overwolf.Tooltip:Create(lines: any, image: any, pos: Vec2, size: any) -> any	integrations/Overwolf/Tooltip.lua:16
+module	Overwolf.TopPanelFactory	integrations/Overwolf/TopPanelFactory.lua:4
+function	Overwolf.TopPanelFactory.CreateTitle() -> any	integrations/Overwolf/TopPanelFactory.lua:17
+function	Overwolf.TopPanelFactory.CreateTopPanel(cheat: any) -> any	integrations/Overwolf/TopPanelFactory.lua:24
+module	Overwolf.TopPanelFactory.Button	integrations/Overwolf/TopPanelFactory.lua:27
+function	Overwolf.TopPanelFactory.Button:new(image: any, on_click: any) -> table|nil	integrations/Overwolf/TopPanelFactory.lua:37
+module	Overwolf.TopPanelFactory.ExitButton	integrations/Overwolf/TopPanelFactory.lua:40
+function	Overwolf.TopPanelFactory.ExitButton:new(image: any, on_click: any) -> table|nil	integrations/Overwolf/TopPanelFactory.lua:50
+function	Overwolf.TopPanelFactory.ExitButton:Render(start: any, bounds: any)	integrations/Overwolf/TopPanelFactory.lua:58
+module	Overwolf.TopPanelFactory.Interval	integrations/Overwolf/TopPanelFactory.lua:61
+function	Overwolf.TopPanelFactory.Interval:new(interval_list: table) -> table|nil	integrations/Overwolf/TopPanelFactory.lua:70
+function	Overwolf.TopPanelFactory.Interval:Render(start: any, bounds: any)	integrations/Overwolf/TopPanelFactory.lua:78
+module	Overwolf.TopPanelFactory.LanguageBox	integrations/Overwolf/TopPanelFactory.lua:81
+function	Overwolf.TopPanelFactory.LanguageBox:new(language_list: table) -> table|nil	integrations/Overwolf/TopPanelFactory.lua:90
+function	Overwolf.TopPanelFactory.LanguageBox:Render(start: any, bounds: any)	integrations/Overwolf/TopPanelFactory.lua:98
+module	Overwolf.TopPanelFactory.MenuButton	integrations/Overwolf/TopPanelFactory.lua:101
+function	Overwolf.TopPanelFactory.MenuButton:new(image: any, on_click: any) -> table|nil	integrations/Overwolf/TopPanelFactory.lua:111
+function	Overwolf.TopPanelFactory.MenuButton:Render(start: any, bounds: any) -> any	integrations/Overwolf/TopPanelFactory.lua:120
+module	Overwolf.TopPanelFactory.Title	integrations/Overwolf/TopPanelFactory.lua:123
+function	Overwolf.TopPanelFactory.Title:new(name: string) -> table|nil	integrations/Overwolf/TopPanelFactory.lua:132
+function	Overwolf.TopPanelFactory.Title:Render(start: any, size: any)	integrations/Overwolf/TopPanelFactory.lua:140
+module	Overwolf.Utility	integrations/Overwolf/Utility.lua:4
+function	Overwolf.Utility.ClampScreenCoords(pos: Vec2) -> any	integrations/Overwolf/Utility.lua:12
+function	Overwolf.Utility.Debug(msg: any, ...: any)	integrations/Overwolf/Utility.lua:19
+function	Overwolf.Utility.DrawImageAlign(pos: Vec2, size: any, imageHandle: any, imageSize: any, HorizonalAlign: any, VerticalAlign: any, color: Color) -> Vec2, any	integrations/Overwolf/Utility.lua:33
+function	Overwolf.Utility.DrawRotatedImage(imageHandle: any, pos: Vec2, size: any, angle: number, color: Color)	integrations/Overwolf/Utility.lua:43
+function	Overwolf.Utility.DrawRoundedRect(pos: Vec2, size: any, radius: number, colorOutline: any, colorBg: any)	integrations/Overwolf/Utility.lua:53
+function	Overwolf.Utility.DrawTextAlign(font: any, color: Color, pos: Vec2, size: any, text: string, HorizonalAlign: any, VerticalAlign: any) -> Vec2, Vec2	integrations/Overwolf/Utility.lua:67
+function	Overwolf.Utility.DrawTextAlignWithBg(font: any, pos: Vec2, size: any, text: string, HorizonalAlign: any, VerticalAlign: any) -> any	integrations/Overwolf/Utility.lua:79
+function	Overwolf.Utility.DrawWinBorder(pos: Vec2, size: any, win: any) -> any	integrations/Overwolf/Utility.lua:88
+function	Overwolf.Utility.ExecuteCommand(command: any)	integrations/Overwolf/Utility.lua:94
+function	Overwolf.Utility.FileExists(name: string) -> boolean	integrations/Overwolf/Utility.lua:101
+function	Overwolf.Utility.FormatTime(time: number) -> string	integrations/Overwolf/Utility.lua:108
+function	Overwolf.Utility.GetDisplayHeroName(hero_id: integer) -> any	integrations/Overwolf/Utility.lua:115
+function	Overwolf.Utility.GetHeroID(hero_name: string) -> any	integrations/Overwolf/Utility.lua:122
+function	Overwolf.Utility.GetHeroImage(heroName: any) -> any	integrations/Overwolf/Utility.lua:129
+function	Overwolf.Utility.GetHeroName(hero_id: integer) -> any	integrations/Overwolf/Utility.lua:136
+function	Overwolf.Utility.GetKeyName(key: any) -> string	integrations/Overwolf/Utility.lua:143
+function	Overwolf.Utility.GetNoteIconAndColor(rate: any) -> any	integrations/Overwolf/Utility.lua:150
+function	Overwolf.Utility.GetWinrateColor(percent: number) -> any	integrations/Overwolf/Utility.lua:157
+function	Overwolf.Utility.LeftClickIsPressed(not_update: any) -> boolean	integrations/Overwolf/Utility.lua:164
+function	Overwolf.Utility.Log(msg: any, ...: any) -> any	integrations/Overwolf/Utility.lua:172
+function	Overwolf.Utility.OpenLink(link: any)	integrations/Overwolf/Utility.lua:178
+function	Overwolf.Utility.OptionsInputCaptured() -> any	integrations/Overwolf/Utility.lua:184
+function	Overwolf.Utility.ReadFromFile(file: any) -> any	integrations/Overwolf/Utility.lua:191
+function	Overwolf.Utility.RightClickIsPressed(not_update: any) -> boolean	integrations/Overwolf/Utility.lua:198
+function	Overwolf.Utility.Scale(value: any) -> number	integrations/Overwolf/Utility.lua:205
+function	Overwolf.Utility.ShortenString(font: any, text: string, w: number) -> string	integrations/Overwolf/Utility.lua:214
+function	Overwolf.Utility.Slice(str: string, divider: any) -> any	integrations/Overwolf/Utility.lua:222
+function	Overwolf.Utility.Split(str: string, pat: any) -> any	integrations/Overwolf/Utility.lua:230
+function	Overwolf.Utility.TimeToDate(time: number) -> string|table	integrations/Overwolf/Utility.lua:237
+function	Overwolf.Utility.Translate(key: any) -> any	integrations/Overwolf/Utility.lua:244
+function	Overwolf.Utility.WriteToFile(file: any, text: string)	integrations/Overwolf/Utility.lua:251
+type	OverwolfOption	integrations/OverwolfOption.lua:4
+function	OverwolfOption:calculateGapBetween() -> number	integrations/OverwolfOption.lua:13
+function	OverwolfOption:calculateSize() -> Vec2	integrations/OverwolfOption.lua:21
+function	OverwolfOption:getValue() -> integer	integrations/OverwolfOption.lua:29
+function	OverwolfOption:isKeyDownOnce() -> boolean	integrations/OverwolfOption.lua:37
+function	OverwolfOption:render(position: any, clickable: any) -> any	integrations/OverwolfOption.lua:47
+function	OverwolfOption:setValue(val: any)	integrations/OverwolfOption.lua:55
+type	OverwolfRow	integrations/OverwolfRow.lua:4
+function	OverwolfRow.GetPlayerColor() -> any	integrations/OverwolfRow.lua:12
+type	OverwolfTopElement	integrations/OverwolfTopElement.lua:4
+function	OverwolfTopElement.OnClick()	integrations/OverwolfTopElement.lua:11
+type	OverwolfWindow	integrations/OverwolfWindow.lua:4
+function	OverwolfWindow:CenterWindow(lobby_bans: any)	integrations/OverwolfWindow.lua:13
+function	OverwolfWindow:Close()	integrations/OverwolfWindow.lua:20
+function	OverwolfWindow:DragManager(w: number)	integrations/OverwolfWindow.lua:28
+function	OverwolfWindow:GetAnimVal() -> number	integrations/OverwolfWindow.lua:36
+function	OverwolfWindow:GetMenuValue(name: string) -> any	integrations/OverwolfWindow.lua:45
+function	OverwolfWindow:GetOptionByName(name: string) -> any	integrations/OverwolfWindow.lua:54
+function	OverwolfWindow:GetWindowWidth(lobby_bans: any) -> number	integrations/OverwolfWindow.lua:63
+function	OverwolfWindow:new(isCheatMode: any) -> table|nil	integrations/OverwolfWindow.lua:72
+function	OverwolfWindow:Open()	integrations/OverwolfWindow.lua:79
+function	OverwolfWindow:Precalculate()	integrations/OverwolfWindow.lua:86
+function	OverwolfWindow:Render(banList: any, draw_empty: any, lobby_bans: any) -> any	integrations/OverwolfWindow.lua:97
+function	OverwolfWindow:RenderBackground(lobby_bans: any)	integrations/OverwolfWindow.lua:105
+function	OverwolfWindow:RenderBans(banList: any) -> any	integrations/OverwolfWindow.lua:114
+function	OverwolfWindow:RenderFooter(lobby_bans: any)	integrations/OverwolfWindow.lua:122
+function	OverwolfWindow:RenderLobbyBans(lobby_bans: any)	integrations/OverwolfWindow.lua:130
+function	OverwolfWindow:RenderMenu(pos: Vec2)	integrations/OverwolfWindow.lua:138
+function	OverwolfWindow:RenderParties()	integrations/OverwolfWindow.lua:145
+function	OverwolfWindow:RenderPartyLine(startIndex: any, endIndex: any)	integrations/OverwolfWindow.lua:154
+function	OverwolfWindow:RenderRows(draw_empty: any, lobby_bans: any) -> any	integrations/OverwolfWindow.lua:164
+function	OverwolfWindow:RenderTopPanel(lobby_bans: any) -> number	integrations/OverwolfWindow.lua:173
+function	OverwolfWindow:ResetWindow()	integrations/OverwolfWindow.lua:180
+function	OverwolfWindow:StartAnim()	integrations/OverwolfWindow.lua:187
+function	OverwolfWindow:SwitchOpenState()	integrations/OverwolfWindow.lua:194
+module	SharedChanger	integrations/SharedChanger.lua:4
+function	SharedChanger.SetSharedEnabled(enabled: boolean)	integrations/SharedChanger.lua:11
+function	SharedChanger.SetShareType(mode: integer)	integrations/SharedChanger.lua:17

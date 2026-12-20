@@ -10,7 +10,12 @@ namespace LuaTool
     {
         public int Min;
         public int Max;
+        public int Results = -1;
         public string Text;
+        public string Source;
+        public bool Receiver;
+        public string ResultType;
+        public string Replacement;
     }
 
     public sealed class Api
@@ -19,12 +24,14 @@ namespace LuaTool
         public readonly Dictionary<string, HashSet<string>> Enums = new Dictionary<string, HashSet<string>>();
         public readonly HashSet<string> Callbacks = new HashSet<string>();
         public readonly HashSet<string> MenuMethods = new HashSet<string>();
+        public readonly Dictionary<string, HashSet<string>> MethodsByType = new Dictionary<string, HashSet<string>>();
         public readonly HashSet<string> Globals = new HashSet<string>();
         public bool Loaded;
+        public ExtendedApi Extended = new ExtendedApi();
 
-        static readonly Regex ModuleLine = new Regex(@"^([A-Za-z_]\w*)\.([A-Za-z_]\w*)\((.*)\)(?: -> .*)?$");
+        static readonly Regex ModuleLine = new Regex(@"^([A-Za-z_]\w*)\.([A-Za-z_]\w*)\((.*?)\)(?: -> (.*))?$");
         static readonly Regex CallbackLine = new Regex(@"^(On\w+)\(");
-        static readonly Regex MethodLine = new Regex(@"^(?:[A-Za-z_]\w*)?:([A-Za-z_]\w*)\(");
+        static readonly Regex MethodLine = new Regex(@"^([A-Za-z_]\w*)?:([A-Za-z_]\w*)\(");
         static readonly Regex EnumHead = new Regex(@"^## Enum\.(\w+)(?: \((-?\d+)\.\.(-?\d+)\))?\s*$");
 
         public static Api Load(string dir)
@@ -39,9 +46,10 @@ namespace LuaTool
                 string[] lines = File.ReadAllLines(file, new UTF8Encoding(false));
                 if (name == "Enums") { api.LoadEnums(lines); continue; }
                 bool inCode = false;
+                string menuClass = null;
                 foreach (string line in lines)
                 {
-                    if (line.StartsWith("```")) { inCode = !inCode; continue; }
+                    if (line.StartsWith("```") || line.StartsWith("~~~")) { inCode = !inCode; continue; }
                     if (inCode) continue;
                     if (name == "Callbacks")
                     {
@@ -51,30 +59,56 @@ namespace LuaTool
                     }
                     if (name == "Menu")
                     {
+                        if (line.StartsWith("# ")) menuClass = line.StartsWith("# C") ? line.Substring(2).Trim() : null;
+                        if (menuClass != null && line.StartsWith("Общие:", StringComparison.Ordinal))
+                            foreach (string method in line.Substring(6).Split(',')) api.AddMethod(menuClass, method.Trim());
                         Match mm = MethodLine.Match(line);
-                        if (mm.Success) api.MenuMethods.Add(mm.Groups[1].Value);
+                        if (mm.Success) api.AddMethod(mm.Groups[1].Value, mm.Groups[2].Value);
                     }
                     Match m = ModuleLine.Match(line);
                     if (!m.Success) continue;
                     string module = m.Groups[1].Value;
                     string fn = m.Groups[2].Value;
-                    Dictionary<string, List<Signature>> funcs;
-                    if (!api.Modules.TryGetValue(module, out funcs))
-                    {
-                        funcs = new Dictionary<string, List<Signature>>();
-                        api.Modules[module] = funcs;
-                    }
-                    List<Signature> sigs;
-                    if (!funcs.TryGetValue(fn, out sigs))
-                    {
-                        sigs = new List<Signature>();
-                        funcs[fn] = sigs;
-                    }
-                    sigs.Add(ParseSignature(m.Groups[3].Value, module + "." + fn + "(" + m.Groups[3].Value + ")"));
+                    Signature sig = ParseSignature(m.Groups[3].Value, module + "." + fn + "(" + m.Groups[3].Value + ")");
+                    string returns = m.Groups[4].Value;
+                    if (returns.Length > 0 && !returns.Contains("...")) sig.Results = SplitTop(returns).Count;
+                    api.AddSignature(module, fn, sig);
                 }
             }
             api.Loaded = api.Modules.Count > 0;
+            api.Globals.UnionWith(api.Modules.Keys);
+            api.Extended = ExtendedApi.Read(dir);
+            api.Extended.Register(api);
             return api;
+        }
+
+        public List<Signature> Signatures(string module, string name)
+        {
+            Dictionary<string, List<Signature>> functions;
+            List<Signature> signatures;
+            return Modules.TryGetValue(module, out functions) && functions.TryGetValue(name, out signatures) ? signatures : null;
+        }
+
+        internal void AddSignature(string module, string name, Signature signature)
+        {
+            Dictionary<string, List<Signature>> functions;
+            if (!Modules.TryGetValue(module, out functions))
+                Modules[module] = functions = new Dictionary<string, List<Signature>>();
+            List<Signature> signatures;
+            if (!functions.TryGetValue(name, out signatures))
+                functions[name] = signatures = new List<Signature>();
+            signatures.Add(signature);
+        }
+
+        void AddMethod(string owner, string method)
+        {
+            if (method.Length == 0) return;
+            MenuMethods.Add(method);
+            if (owner.Length == 0) return;
+            HashSet<string> methods;
+            if (!MethodsByType.TryGetValue(owner, out methods))
+                MethodsByType[owner] = methods = new HashSet<string>();
+            methods.Add(method);
         }
 
         void LoadEnums(string[] lines)
@@ -102,7 +136,7 @@ namespace LuaTool
             }
         }
 
-        static Signature ParseSignature(string args, string text)
+        internal static Signature ParseSignature(string args, string text)
         {
             Signature s = new Signature { Text = text };
             List<string> parts = SplitTop(args);

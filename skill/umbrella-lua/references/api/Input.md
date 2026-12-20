@@ -6,7 +6,7 @@ Input.GetWorldCursorPos() -> Vector
 Input.GetCursorPos() -> number, number
   Returns screen cursor position (x, y). See example.
 ```lua
-local x, y =	Input.GetCursorPos()
+local x, y = Input.GetCursorPos()
 ```
 Input.IsCursorInRect(x: number, y: number, w: number, h: number) -> boolean
   Returns true if cursor is in rect.

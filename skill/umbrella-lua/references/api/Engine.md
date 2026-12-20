@@ -13,47 +13,29 @@ Engine.RunScript(script: string, [contextPanel: string|UIPanel = "Dashboard"]) -
   Run a JS script in the panorama context. Return true if the script was executed successfully. [JS documentation](https://developer.valvesoftware.com/wiki/Dota_2_Workshop_Tools/Panorama/Javascript)
   script: The script to run.
   contextPanel: The id of the panel or the panel itself to run the script in.
-```lua
--- in dota console, you should see "Hello from Lua!"
-Engine.RunScript("$.Msg('Hello from Lua!')");
-```
 Engine.ExecuteCommand(command: string)
   Execute a console command.
   command: The command to execute.
+  Команда отправляет сообщение в общий чат.
 ```lua
--- in dota chat, you should see "Hello from Lua!"
-Engine.ExecuteCommand("say \"Hello from Lua!\"");
+Engine.ExecuteCommand("say \"Hello from Lua!\"")
 ```
 Engine.PlayVol(sound: string, [volume: number = 0.1])
   Play a sound with a specific volume.
   sound: The sound to play. Could find in sounds folder in pak01_dir.vpk file.
   volume: The volume of the sound.
+  Громкость 0.5 в этом примере заметно выше значения по умолчанию.
 ```lua
--- play a sound with a volume of 0.5 (very loud)
-Engine.PlayVol("sounds/npc/courier/courier_acknowledge.vsnd_c", 0.5);
+Engine.PlayVol("sounds/npc/courier/courier_acknowledge.vsnd_c", 0.5)
 ```
 Engine.CreateConfig(config_name: string, categories: {name: string, hero_ids: integer[], x: number, y: number, width: number, height: number}[])
   Creates a new hero grid config.
   config_name: The name of the config.
 ```lua
-Engine.CreateConfig("From lua", {
-{
-	name = "55%+",
-	hero_ids = {1, 2, 3, 4},
-	x = 0.0,
-	y = 0.0,
-	width = 300.0,
-	height = 200.0
-},
-{
-	name = "52%+",
-	hero_ids = {5, 6},
-	x = 350.0,
-	y = 0.0,
-	width = 300.0,
-	height = 200.0
-}
-});
+Engine.CreateConfig("From Lua", {
+	{ name = "55%+", hero_ids = { 1, 2, 3, 4 }, x = 0, y = 0, width = 300, height = 200 },
+	{ name = "52%+", hero_ids = { 5, 6 }, x = 350, y = 0, width = 300, height = 200 },
+})
 ```
 Engine.GetCurrentConfigName() -> string
   Returns the current hero grid config name
@@ -85,7 +67,7 @@ Engine.ConsoleColorPrintf(r: integer, g: integer, b: integer, [a: integer = 255]
 Engine.GetMMR() -> integer
   Returns the current MMR.
 Engine.GetMMRV2() -> integer
-  Returns the current MMR. Works better than Engine.GetMMR. Must be called from the game thread. Ex: OnNetUpdateEx, OnGCMessage, not OnFrame or on initialization.
+  Возвращает текущий MMR. Вызывай в игровом потоке, например в `OnGCMessage`. Вызов из `OnFrame` или при инициализации не поддерживается.
 Engine.ReloadScriptSystem()
   Executes script system reload.
 Engine.ShowDotaWindow()
@@ -98,14 +80,14 @@ Engine.GetHeroIDByName(unitName: string) -> integer|nil
   Returns hero ID by unit name.
   unitName: Can be retrieved from NPC.GetUnitName
 ```lua
-local abaddonId = Engine.GetHeroIDByName( "npc_dota_hero_abaddon" )
+local abaddon_id = Engine.GetHeroIDByName("npc_dota_hero_abaddon")
 ```
 Engine.GetDisplayNameByUnitName(unitName: string) -> string|nil
   Returns hero display name by unit name.
   unitName: Can be retrieved from NPC.GetUnitName
+  Для `npc_dota_hero_nevermore` английское имя героя будет `Shadow Fiend`.
 ```lua
-local nevermore_name = Engine.GetDisplayNameByUnitName( "npc_dota_hero_nevermore" )
--- nevermore_name == "Shadow Fiend"
+local nevermore_name = Engine.GetDisplayNameByUnitName("npc_dota_hero_nevermore")
 ```
 Engine.GetHeroNameByID(heroID: integer) -> string|nil
   Returns hero name by ID.

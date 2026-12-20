@@ -6,6 +6,7 @@ namespace LuaTool
     public sealed class Parser
     {
         const int MaxVars = 200;
+        const int MaxRegisters = 254;
         const int MaxUpvalues = 255;
 
         sealed class LabelInfo
@@ -533,7 +534,7 @@ namespace LuaTool
                 target = Mark(new IndexExpr { Obj = target, Key = Mark(new StringExpr { Value = key, Raw = key }, keyTok), Dot = true }, nameTok);
                 s.IsMethod = true;
             }
-            s.Target = target;
+            s.Target = CheckAssignable(target);
             s.Func = FunctionBody(s.IsMethod, line, first);
             return Mark(s, first);
         }
@@ -726,20 +727,20 @@ namespace LuaTool
                     Next();
                     string method = CheckName();
                     MethodCallExpr m = new MethodCallExpr { Obj = e, Method = method };
-                    m.Args = CallArgs();
+                    m.Args = CallArgs(2);
                     e = Mark(m, first);
                 }
                 else if (Cur.Is("(") || Cur.Is("{") || Cur.Type == TokenType.String)
                 {
                     CallExpr c = new CallExpr { Func = e };
-                    c.Args = CallArgs();
+                    c.Args = CallArgs(1);
                     e = Mark(c, first);
                 }
                 else return e;
             }
         }
 
-        List<Expr> CallArgs()
+        List<Expr> CallArgs(int reserved)
         {
             List<Expr> args = new List<Expr>();
             Token first = Cur;
@@ -759,6 +760,8 @@ namespace LuaTool
                 int line = Cur.Line;
                 Next();
                 if (!Cur.Is(")")) args = ExprList();
+                if (args.Count + reserved > MaxRegisters)
+                    throw SemError("function call needs too many registers");
                 CheckMatch(")", "(", line);
                 return args;
             }

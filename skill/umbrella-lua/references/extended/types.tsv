@@ -1,0 +1,529 @@
+kq7v/Umbrella-API	b768e793e7038574dce91313f58283147c3fa3c8	528
+type	AttackContext	types/AttackContext.lua:4
+field	AttackContext.time_to_damage?: number	types/AttackContext.lua:5
+field	AttackContext.attack_modifier?: any	types/AttackContext.lua:6
+field	AttackContext.terpila_is_tower?: boolean	types/AttackContext.lua:7
+field	AttackContext.terpila_is_hero?: boolean	types/AttackContext.lua:8
+field	AttackContext.terpila_is_illusion?: boolean	types/AttackContext.lua:9
+field	AttackContext.attacker_is_illusion?: boolean	types/AttackContext.lua:10
+field	AttackContext.attacker_is_hero?: boolean	types/AttackContext.lua:11
+field	AttackContext.is_team?: boolean	types/AttackContext.lua:12
+field	AttackContext.ignore_autocast?: boolean	types/AttackContext.lua:13
+field	AttackContext.passive_disable?: boolean	types/AttackContext.lua:14
+field	AttackContext.attack_snapshot?: table	types/AttackContext.lua:15
+field	AttackContext.orb_ability?: userdata	types/AttackContext.lua:16
+type	ConvarObject	types/ConvarObject.lua:4
+function	ConvarObject:get_bool() -> boolean	types/ConvarObject.lua:13
+function	ConvarObject:get_float() -> number	types/ConvarObject.lua:21
+function	ConvarObject:get_int() -> integer	types/ConvarObject.lua:29
+function	ConvarObject:get_string() -> string	types/ConvarObject.lua:37
+function	ConvarObject:init(name: string)	types/ConvarObject.lua:45
+function	ConvarObject:set_bool(value: any)	types/ConvarObject.lua:53
+function	ConvarObject:set_float(value: any)	types/ConvarObject.lua:61
+function	ConvarObject:set_int(value: any)	types/ConvarObject.lua:69
+function	ConvarObject:set_string(value: any)	types/ConvarObject.lua:77
+type	CursorCasterType	types/CursorCasterType.lua:4
+function	CursorCasterType.__call(_: any, ability_name: string, condition_func: function) -> any	types/CursorCasterType.lua:15
+type	DamageForecast	types/DamageForecast.lua:4
+field	DamageForecast.hp?: number	types/DamageForecast.lua:5
+field	DamageForecast.max_hp?: number	types/DamageForecast.lua:6
+field	DamageForecast.attacks: table[]	types/DamageForecast.lua:7
+field	DamageForecast.modifiers: table	types/DamageForecast.lua:8
+field	DamageForecast.lethal_curtime?: number	types/DamageForecast.lua:9
+field	DamageForecast.outgoing_policy?: any	types/DamageForecast.lua:10
+field	DamageForecast.outgoing_hp_unknown?: boolean	types/DamageForecast.lua:11
+field	DamageForecast.frame_seq?: integer	types/DamageForecast.lua:12
+field	DamageForecast.begin_count?: integer	types/DamageForecast.lua:13
+type	DamageOptions	types/DamageOptions.lua:4
+field	DamageOptions.hp?: number	types/DamageOptions.lua:5
+field	DamageOptions.max_hp?: number	types/DamageOptions.lua:6
+field	DamageOptions.predict_count?: integer	types/DamageOptions.lua:7
+type	DodgeData	types/DodgeData.lua:4
+field	DodgeData.entity?: userdata	types/DodgeData.lua:5
+field	DodgeData.ability?: userdata	types/DodgeData.lua:6
+field	DodgeData.name?: string	types/DodgeData.lua:7
+field	DodgeData.behavior?: integer	types/DodgeData.lua:8
+field	DodgeData.is_ability?: boolean	types/DodgeData.lua:9
+field	DodgeData.is_clone?: boolean	types/DodgeData.lua:10
+field	DodgeData.info?: table	types/DodgeData.lua:11
+field	DodgeData.last_seq?: integer	types/DodgeData.lua:12
+type	AbilitySwitchOverrides	types/FailSwitchRule.lua:4
+field	AbilitySwitchOverrides.alchemist_acid_spray?: AbilitySwitchOverride	types/FailSwitchRule.lua:5
+field	AbilitySwitchOverrides.arc_warden_magnetic_field?: AbilitySwitchOverride	types/FailSwitchRule.lua:6
+field	AbilitySwitchOverrides.bounty_hunter_wind_walk_ally?: AbilitySwitchOverride	types/FailSwitchRule.lua:7
+field	AbilitySwitchOverrides.brewmaster_primal_companion?: AbilitySwitchOverride	types/FailSwitchRule.lua:8
+field	AbilitySwitchOverrides.brewmaster_storm_dispel_magic?: AbilitySwitchOverride	types/FailSwitchRule.lua:9
+field	AbilitySwitchOverrides.bristleback_hairball?: AbilitySwitchOverride	types/FailSwitchRule.lua:10
+field	AbilitySwitchOverrides.crystal_maiden_crystal_nova?: AbilitySwitchOverride	types/FailSwitchRule.lua:11
+field	AbilitySwitchOverrides.death_prophet_silence?: AbilitySwitchOverride	types/FailSwitchRule.lua:12
+field	AbilitySwitchOverrides.elder_titan_echo_stomp?: AbilitySwitchOverride	types/FailSwitchRule.lua:13
+field	AbilitySwitchOverrides.faceless_void_time_dilation?: AbilitySwitchOverride	types/FailSwitchRule.lua:14
+field	AbilitySwitchOverrides.hoodwink_bushwhack?: AbilitySwitchOverride	types/FailSwitchRule.lua:15
+field	AbilitySwitchOverrides.item_roshans_banner?: AbilitySwitchOverride	types/FailSwitchRule.lua:16
+field	AbilitySwitchOverrides.juggernaut_swift_slash?: AbilitySwitchOverride	types/FailSwitchRule.lua:17
+field	AbilitySwitchOverrides.kez_shodo_sai_parry_cancel?: AbilitySwitchOverride	types/FailSwitchRule.lua:18
+field	AbilitySwitchOverrides.leshrac_pulse_nova?: AbilitySwitchOverride	types/FailSwitchRule.lua:19
+field	AbilitySwitchOverrides.life_stealer_consume?: AbilitySwitchOverride	types/FailSwitchRule.lua:20
+field	AbilitySwitchOverrides.lone_druid_savage_roar?: AbilitySwitchOverride	types/FailSwitchRule.lua:21
+field	AbilitySwitchOverrides.luna_eclipse?: AbilitySwitchOverride	types/FailSwitchRule.lua:22
+field	AbilitySwitchOverrides.lycan_wolf_bite?: AbilitySwitchOverride	types/FailSwitchRule.lua:23
+field	AbilitySwitchOverrides.meepo_megameepo?: AbilitySwitchOverride	types/FailSwitchRule.lua:24
+field	AbilitySwitchOverrides.meepo_megameepo_fling?: AbilitySwitchOverride	types/FailSwitchRule.lua:25
+field	AbilitySwitchOverrides.monkey_king_wukongs_command?: AbilitySwitchOverride	types/FailSwitchRule.lua:26
+field	AbilitySwitchOverrides.muerta_the_calling?: AbilitySwitchOverride	types/FailSwitchRule.lua:27
+field	AbilitySwitchOverrides.nevermore_requiem?: AbilitySwitchOverride	types/FailSwitchRule.lua:28
+field	AbilitySwitchOverrides.nevermore_shadowraze1?: AbilitySwitchOverride	types/FailSwitchRule.lua:29
+field	AbilitySwitchOverrides.night_stalker_crippling_fear?: AbilitySwitchOverride	types/FailSwitchRule.lua:30
+field	AbilitySwitchOverrides.rattletrap_power_cogs?: AbilitySwitchOverride	types/FailSwitchRule.lua:31
+field	AbilitySwitchOverrides.riki_tricks_of_the_trade?: AbilitySwitchOverride	types/FailSwitchRule.lua:32
+field	AbilitySwitchOverrides.ringmaster_spotlight?: AbilitySwitchOverride	types/FailSwitchRule.lua:33
+field	AbilitySwitchOverrides.shadow_shaman_mass_serpent_ward?: AbilitySwitchOverride	types/FailSwitchRule.lua:34
+field	AbilitySwitchOverrides.shredder_whirling_death?: AbilitySwitchOverride	types/FailSwitchRule.lua:35
+field	AbilitySwitchOverrides.skeleton_king_bone_guard?: AbilitySwitchOverride	types/FailSwitchRule.lua:36
+field	AbilitySwitchOverrides.skywrath_mage_concussive_shot?: AbilitySwitchOverride	types/FailSwitchRule.lua:37
+field	AbilitySwitchOverrides.slark_depth_shroud?: AbilitySwitchOverride	types/FailSwitchRule.lua:38
+field	AbilitySwitchOverrides.spectre_reality?: AbilitySwitchOverride	types/FailSwitchRule.lua:39
+field	AbilitySwitchOverrides.templar_assassin_trap_teleport?: AbilitySwitchOverride	types/FailSwitchRule.lua:40
+field	AbilitySwitchOverrides.tiny_tree_channel?: AbilitySwitchOverride	types/FailSwitchRule.lua:41
+field	AbilitySwitchOverrides.treant_leech_seed?: AbilitySwitchOverride	types/FailSwitchRule.lua:42
+field	AbilitySwitchOverrides.warlock_upheaval?: AbilitySwitchOverride	types/FailSwitchRule.lua:43
+field	AbilitySwitchOverrides.winter_wyvern_winters_curse?: AbilitySwitchOverride	types/FailSwitchRule.lua:44
+field	AbilitySwitchOverrides.wisp_tether_break?: AbilitySwitchOverride	types/FailSwitchRule.lua:45
+field	AbilitySwitchOverrides.witch_doctor_voodoo_restoration?: AbilitySwitchOverride	types/FailSwitchRule.lua:46
+field	AbilitySwitchOverrides.witch_doctor_voodoo_switcheroo?: AbilitySwitchOverride	types/FailSwitchRule.lua:47
+field	AbilitySwitchOverrides.zuus_cloud?: AbilitySwitchOverride	types/FailSwitchRule.lua:48
+type	AbilitySwitchOverride	types/FailSwitchRule.lua:52
+field	AbilitySwitchOverride.callback: fun(self: AbilitySwitchOverride, ability_name_generalized: string, order: UnitOrderData, info: table, ctx: table, values?: table): any	types/FailSwitchRule.lua:53
+type	AbilitySwitchGroup	types/FailSwitchRule.lua:57
+field	AbilitySwitchGroup.abilities?: AbilitySwitchOverrides	types/FailSwitchRule.lua:58
+field	AbilitySwitchGroup.callback?: fun(self: AbilitySwitchGroup, ability_name_generalized: string, order: UnitOrderData, info: table, ctx: table): any	types/FailSwitchRule.lua:59
+field	AbilitySwitchGroup.ability_filter?: fun(self: AbilitySwitchGroup, ability: userdata, info: table): boolean	types/FailSwitchRule.lua:60
+field	AbilitySwitchGroup.config?: table<string, SwitchSetting[]>	types/FailSwitchRule.lua:61
+field	AbilitySwitchGroup.settings?: SwitchSetting[]	types/FailSwitchRule.lua:62
+type	OrderSwitchOverrides	types/FailSwitchRule.lua:66
+field	OrderSwitchOverrides.chen_hand_of_god?: OrderSwitchOverride	types/FailSwitchRule.lua:67
+field	OrderSwitchOverrides.item_bottle?: OrderSwitchOverride	types/FailSwitchRule.lua:68
+field	OrderSwitchOverrides.item_guardian_greaves?: OrderSwitchOverride	types/FailSwitchRule.lua:69
+field	OrderSwitchOverrides.item_satanic?: OrderSwitchOverride	types/FailSwitchRule.lua:70
+field	OrderSwitchOverrides.item_tango?: OrderSwitchOverride	types/FailSwitchRule.lua:71
+field	OrderSwitchOverrides.keeper_of_the_light_chakra_magic?: OrderSwitchOverride	types/FailSwitchRule.lua:72
+type	OrderSwitchOverride	types/FailSwitchRule.lua:76
+field	OrderSwitchOverride.callback: fun(self: OrderSwitchOverride, order: UnitOrderData, info: table, ctx: table, target?: userdata): any	types/FailSwitchRule.lua:77
+field	OrderSwitchOverride.aoe_filter?: fun(self: OrderSwitchOverride, npc: userdata, order: UnitOrderData, info: table, ctx: table, original_filter: function): any	types/FailSwitchRule.lua:78
+type	OrderSwitchGroup	types/FailSwitchRule.lua:82
+field	OrderSwitchGroup.abilities?: OrderSwitchOverrides	types/FailSwitchRule.lua:83
+field	OrderSwitchGroup.callback?: fun(self: OrderSwitchGroup, ability_name_generalized: string, order: UnitOrderData, info: table, ctx: table): any	types/FailSwitchRule.lua:84
+type	SwitchSetting	types/FailSwitchRule.lua:88
+field	SwitchSetting.build: fun(self: SwitchSetting, parent: any): any	types/FailSwitchRule.lua:89
+type	FailSwitchRule	types/FailSwitchRule.lua:93
+function	FailSwitchRule:ability_failswitches_ability_filter(ability: userdata, info: table) -> boolean	types/FailSwitchRule.lua:104
+function	FailSwitchRule:ability_failswitches_callback(ability_name_generalized: string, order: UnitOrderData, info: table, ctx: table) -> any	types/FailSwitchRule.lua:116
+function	FailSwitchRule:alchemist_acid_spray_callback(ability_name_generalized: string, order: UnitOrderData, info: table, ctx: table, values: table)	types/FailSwitchRule.lua:128
+function	FailSwitchRule:arc_warden_magnetic_field_callback(ability_name_generalized: string, order: UnitOrderData, info: table, ctx: table, values: table) -> boolean	types/FailSwitchRule.lua:141
+function	FailSwitchRule:bounty_hunter_wind_walk_ally_callback(ability_name_generalized: string, order: UnitOrderData, info: table, ctx: table, values: table) -> string	types/FailSwitchRule.lua:154
+function	FailSwitchRule:brewmaster_primal_companion_callback(ability_name_generalized: string, order: UnitOrderData, info: table, ctx: table, values: table) -> string	types/FailSwitchRule.lua:167
+function	FailSwitchRule:brewmaster_storm_dispel_magic_callback(ability_name_generalized: string, order: UnitOrderData, info: table, ctx: table, values: table) -> any	types/FailSwitchRule.lua:180
+function	FailSwitchRule:bristleback_hairball_callback(ability_name_generalized: string, order: UnitOrderData, info: table, ctx: table, values: table) -> string	types/FailSwitchRule.lua:193
+function	FailSwitchRule:chen_hand_of_god_aoe_filter(npc: userdata, order: UnitOrderData, info: table, ctx: table, original_filter: any) -> boolean	types/FailSwitchRule.lua:206
+function	FailSwitchRule:chen_hand_of_god_callback(order: UnitOrderData, info: table, ctx: table, target: any) -> boolean	types/FailSwitchRule.lua:218
+function	FailSwitchRule:crystal_maiden_crystal_nova_callback(ability_name_generalized: string, order: UnitOrderData, info: table, ctx: table, values: table) -> boolean	types/FailSwitchRule.lua:231
+function	FailSwitchRule:death_prophet_silence_callback(ability_name_generalized: string, order: UnitOrderData, info: table, ctx: table, values: table)	types/FailSwitchRule.lua:243
+function	FailSwitchRule:elder_titan_echo_stomp_callback(ability_name_generalized: string, order: UnitOrderData, info: table, ctx: table, values: table) -> boolean	types/FailSwitchRule.lua:256
+function	FailSwitchRule:faceless_void_time_dilation_build(parent: any) -> any	types/FailSwitchRule.lua:265
+function	FailSwitchRule:faceless_void_time_dilation_callback(ability_name_generalized: string, order: UnitOrderData, info: table, ctx: table, values: table)	types/FailSwitchRule.lua:277
+function	FailSwitchRule:failswitches_callback(ability_name_generalized: string, order: UnitOrderData, info: table, ctx: table) -> boolean	types/FailSwitchRule.lua:289
+function	FailSwitchRule:hoodwink_bushwhack_callback(ability_name_generalized: string, order: UnitOrderData, info: table, ctx: table, values: table) -> string	types/FailSwitchRule.lua:302
+function	FailSwitchRule:item_bottle_callback(order: UnitOrderData, info: table, ctx: table, target: any) -> boolean	types/FailSwitchRule.lua:314
+function	FailSwitchRule:item_guardian_greaves_callback(order: UnitOrderData, info: table, ctx: table) -> boolean	types/FailSwitchRule.lua:325
+function	FailSwitchRule:item_roshans_banner_build(parent: any) -> any	types/FailSwitchRule.lua:334
+function	FailSwitchRule:item_roshans_banner_callback(ability_name_generalized: string, order: UnitOrderData, info: table, ctx: table, values: table)	types/FailSwitchRule.lua:346
+function	FailSwitchRule:item_satanic_callback(order: UnitOrderData, info: table, ctx: table, target: any) -> any	types/FailSwitchRule.lua:358
+function	FailSwitchRule:item_tango_callback(order: UnitOrderData, info: table, ctx: table, target: any) -> boolean	types/FailSwitchRule.lua:370
+function	FailSwitchRule:juggernaut_swift_slash_callback(ability_name_generalized: string, order: UnitOrderData, info: table, ctx: table, values: table) -> string	types/FailSwitchRule.lua:383
+function	FailSwitchRule:keeper_of_the_light_chakra_magic_callback(order: UnitOrderData, info: table, ctx: table, target: any) -> boolean	types/FailSwitchRule.lua:395
+function	FailSwitchRule:kez_shodo_sai_parry_cancel_callback(ability_name_generalized: string, order: UnitOrderData, info: table, ctx: table, values: table) -> string	types/FailSwitchRule.lua:408
+function	FailSwitchRule:leshrac_pulse_nova_callback(ability_name_generalized: string, order: UnitOrderData, info: table, ctx: table) -> boolean|string	types/FailSwitchRule.lua:420
+function	FailSwitchRule:life_stealer_consume_callback(ability_name_generalized: string, order: UnitOrderData, info: table, ctx: table, values: table) -> string	types/FailSwitchRule.lua:433
+function	FailSwitchRule:lone_druid_savage_roar_build(parent: any) -> any	types/FailSwitchRule.lua:442
+function	FailSwitchRule:lone_druid_savage_roar_callback(ability_name_generalized: string, order: UnitOrderData, info: table, ctx: table, values: table) -> boolean	types/FailSwitchRule.lua:455
+function	FailSwitchRule:luna_eclipse_callback(ability_name_generalized: string, order: UnitOrderData, info: table, ctx: table, values: table) -> string	types/FailSwitchRule.lua:468
+function	FailSwitchRule:lycan_wolf_bite_callback(ability_name_generalized: string, order: UnitOrderData, info: table, ctx: table, values: table) -> string	types/FailSwitchRule.lua:481
+function	FailSwitchRule:meepo_megameepo_callback(ability_name_generalized: string, order: UnitOrderData, info: table, ctx: table, values: table)	types/FailSwitchRule.lua:493
+function	FailSwitchRule:meepo_megameepo_fling_callback(ability_name_generalized: string, order: UnitOrderData, info: table, ctx: table, values: table) -> string	types/FailSwitchRule.lua:506
+function	FailSwitchRule:monkey_king_wukongs_command_callback(ability_name_generalized: string, order: UnitOrderData, info: table, ctx: table, values: table) -> string	types/FailSwitchRule.lua:519
+function	FailSwitchRule:muerta_the_calling_build(parent: any) -> any	types/FailSwitchRule.lua:528
+function	FailSwitchRule:muerta_the_calling_callback(ability_name_generalized: string, order: UnitOrderData, info: table, ctx: table, values: table)	types/FailSwitchRule.lua:540
+function	FailSwitchRule:nevermore_requiem_build(parent: any) -> any	types/FailSwitchRule.lua:549
+function	FailSwitchRule:nevermore_requiem_callback(ability_name_generalized: string, order: UnitOrderData, info: table, ctx: table, values: table) -> string	types/FailSwitchRule.lua:562
+function	FailSwitchRule:nevermore_shadowraze1_build(parent: any) -> any	types/FailSwitchRule.lua:571
+function	FailSwitchRule:nevermore_shadowraze1_callback(ability_name_generalized: string, order: UnitOrderData, info: table, ctx: table, values: table) -> boolean	types/FailSwitchRule.lua:584
+function	FailSwitchRule:night_stalker_crippling_fear_callback(ability_name_generalized: string, order: UnitOrderData, info: table, ctx: table) -> boolean|string	types/FailSwitchRule.lua:596
+function	FailSwitchRule:rattletrap_power_cogs_build(parent: any) -> any	types/FailSwitchRule.lua:605
+function	FailSwitchRule:rattletrap_power_cogs_callback(ability_name_generalized: string, order: UnitOrderData, info: table, ctx: table, values: table) -> boolean	types/FailSwitchRule.lua:618
+function	FailSwitchRule:riki_tricks_of_the_trade_callback(ability_name_generalized: string, order: UnitOrderData, info: table, ctx: table, values: table) -> boolean	types/FailSwitchRule.lua:631
+function	FailSwitchRule:ringmaster_spotlight_callback(ability_name_generalized: string, order: UnitOrderData, info: table, ctx: table, values: table)	types/FailSwitchRule.lua:643
+function	FailSwitchRule:settings_build(parent: any) -> any	types/FailSwitchRule.lua:652
+function	FailSwitchRule:shadow_shaman_mass_serpent_ward_callback(ability_name_generalized: string, order: UnitOrderData, info: table, ctx: table, values: table)	types/FailSwitchRule.lua:664
+function	FailSwitchRule:shredder_whirling_death_callback(ability_name_generalized: string, order: UnitOrderData, info: table, ctx: table, values: table) -> boolean	types/FailSwitchRule.lua:677
+function	FailSwitchRule:skeleton_king_bone_guard_callback(ability_name_generalized: string, order: UnitOrderData, info: table, ctx: table, values: table) -> boolean|string	types/FailSwitchRule.lua:690
+function	FailSwitchRule:skywrath_mage_concussive_shot_callback(ability_name_generalized: string, order: UnitOrderData, info: table, ctx: table, values: table) -> any	types/FailSwitchRule.lua:703
+function	FailSwitchRule:slark_depth_shroud_callback(ability_name_generalized: string, order: UnitOrderData, info: table, ctx: table, values: table) -> string	types/FailSwitchRule.lua:716
+function	FailSwitchRule:spectre_reality_callback(ability_name_generalized: string, order: UnitOrderData, info: table, ctx: table, values: table) -> boolean|string	types/FailSwitchRule.lua:729
+function	FailSwitchRule:templar_assassin_trap_teleport_callback(ability_name_generalized: string, order: UnitOrderData, info: table, ctx: table, values: table) -> boolean|string	types/FailSwitchRule.lua:742
+function	FailSwitchRule:tiny_tree_channel_callback(ability_name_generalized: string, order: UnitOrderData, info: table, ctx: table, values: table) -> string	types/FailSwitchRule.lua:755
+function	FailSwitchRule:treant_leech_seed_callback(ability_name_generalized: string, order: UnitOrderData, info: table, ctx: table, values: table)	types/FailSwitchRule.lua:767
+function	FailSwitchRule:warlock_upheaval_callback(ability_name_generalized: string, order: UnitOrderData, info: table, ctx: table, values: table)	types/FailSwitchRule.lua:779
+function	FailSwitchRule:winter_wyvern_winters_curse_build(parent: any) -> any	types/FailSwitchRule.lua:788
+function	FailSwitchRule:winter_wyvern_winters_curse_callback(ability_name_generalized: string, order: UnitOrderData, info: table, ctx: table, values: table) -> boolean	types/FailSwitchRule.lua:801
+function	FailSwitchRule:wisp_tether_break_callback(ability_name_generalized: string, order: UnitOrderData, info: table, ctx: table, values: table) -> string	types/FailSwitchRule.lua:814
+function	FailSwitchRule:witch_doctor_voodoo_restoration_callback(ability_name_generalized: string, order: UnitOrderData, info: table, ctx: table) -> boolean|string	types/FailSwitchRule.lua:826
+function	FailSwitchRule:witch_doctor_voodoo_switcheroo_callback(ability_name_generalized: string, order: UnitOrderData, info: table, ctx: table, values: table) -> string	types/FailSwitchRule.lua:839
+function	FailSwitchRule:zuus_cloud_callback(ability_name_generalized: string, order: UnitOrderData, info: table, ctx: table, values: table) -> string	types/FailSwitchRule.lua:852
+type	ItemSlotLookup	types/ItemSlotLookup.lua:4
+function	ItemSlotLookup.__index(t: any, k: any) -> any	types/ItemSlotLookup.lua:14
+type	JungleCreep	types/JungleCreep.lua:4
+function	JungleCreep:__init__(creep_ref: userdata)	types/JungleCreep.lua:13
+function	JungleCreep:get_creation_number() -> any	types/JungleCreep.lua:20
+function	JungleCreep:get_dps() -> number	types/JungleCreep.lua:27
+function	JungleCreep:get_gold_bounty() -> number	types/JungleCreep.lua:34
+function	JungleCreep:get_health() -> number	types/JungleCreep.lua:41
+function	JungleCreep:get_index() -> number	types/JungleCreep.lua:48
+function	JungleCreep:get_name_class() -> string	types/JungleCreep.lua:55
+function	JungleCreep:get_name_entity() -> string	types/JungleCreep.lua:62
+function	JungleCreep:get_name_npc() -> string	types/JungleCreep.lua:69
+function	JungleCreep:get_stacked_count() -> number	types/JungleCreep.lua:76
+function	JungleCreep:get_team() -> number	types/JungleCreep.lua:83
+function	JungleCreep:is_alive() -> boolean	types/JungleCreep.lua:90
+function	JungleCreep:is_flooded() -> boolean	types/JungleCreep.lua:97
+function	JungleCreep:is_w2s() -> boolean	types/JungleCreep.lua:104
+function	JungleCreep:mark_as_dead()	types/JungleCreep.lua:110
+function	JungleCreep:new(creep_ref: userdata) -> table|nil	types/JungleCreep.lua:118
+function	JungleCreep:position() -> Vector	types/JungleCreep.lua:125
+type	LaneCreep	types/LaneCreep.lua:4
+function	LaneCreep:__get_lane() -> any	types/LaneCreep.lua:14
+function	LaneCreep:__get_lane_bounds() -> any	types/LaneCreep.lua:22
+function	LaneCreep:__get_lane_path() -> any	types/LaneCreep.lua:31
+function	LaneCreep:__get_spawn_time() -> any	types/LaneCreep.lua:40
+function	LaneCreep:__init__(creep_ref: userdata)	types/LaneCreep.lua:49
+function	LaneCreep:get_dormant_time() -> number	types/LaneCreep.lua:58
+function	LaneCreep:get_gold_bounty() -> number	types/LaneCreep.lua:66
+function	LaneCreep:get_health() -> number	types/LaneCreep.lua:74
+function	LaneCreep:get_index() -> number	types/LaneCreep.lua:82
+function	LaneCreep:get_movespeed() -> number	types/LaneCreep.lua:90
+function	LaneCreep:get_movespeed_base() -> number	types/LaneCreep.lua:98
+function	LaneCreep:get_team() -> number	types/LaneCreep.lua:106
+function	LaneCreep:is_alive() -> boolean	types/LaneCreep.lua:115
+function	LaneCreep:is_ally() -> boolean	types/LaneCreep.lua:123
+function	LaneCreep:is_dormant() -> boolean	types/LaneCreep.lua:131
+function	LaneCreep:is_enemy() -> boolean	types/LaneCreep.lua:139
+function	LaneCreep:is_flagbearer() -> boolean	types/LaneCreep.lua:147
+function	LaneCreep:is_ranged() -> boolean	types/LaneCreep.lua:155
+function	LaneCreep:is_running() -> boolean	types/LaneCreep.lua:163
+function	LaneCreep:is_same_team(other: any) -> boolean	types/LaneCreep.lua:173
+function	LaneCreep:is_siege() -> boolean	types/LaneCreep.lua:181
+function	LaneCreep:is_w2s() -> boolean	types/LaneCreep.lua:189
+function	LaneCreep:is_w2s_predicted() -> boolean	types/LaneCreep.lua:198
+function	LaneCreep:mark_as_dead()	types/LaneCreep.lua:205
+function	LaneCreep:new(creep_ref: userdata) -> table|nil	types/LaneCreep.lua:214
+function	LaneCreep:position() -> any	types/LaneCreep.lua:222
+function	LaneCreep:respawn() -> any	types/LaneCreep.lua:231
+type	LaneGroup	types/LaneGroup.lua:4
+function	LaneGroup:__init__(creeps: any, index: integer, group_type: any)	types/LaneGroup.lua:16
+function	LaneGroup:add_creep(creep: any)	types/LaneGroup.lua:25
+function	LaneGroup:can_add_creep(arg2: any) -> boolean	types/LaneGroup.lua:35
+function	LaneGroup:can_be_farmed_by(attacker: userdata, divisor: any) -> boolean	types/LaneGroup.lua:46
+function	LaneGroup:get_creeps_health() -> number	types/LaneGroup.lua:55
+function	LaneGroup:get_current_group_position() -> any	types/LaneGroup.lua:63
+function	LaneGroup:get_farm_time_for(arg2: any, arg3: any) -> number	types/LaneGroup.lua:74
+function	LaneGroup:get_gold_bounty() -> number	types/LaneGroup.lua:83
+function	LaneGroup:get_meeting_position(npc: userdata, npc_movespeed: any) -> any	types/LaneGroup.lua:94
+function	LaneGroup:get_movespeed() -> number	types/LaneGroup.lua:103
+function	LaneGroup:index() -> any	types/LaneGroup.lua:111
+function	LaneGroup:is_ally() -> boolean	types/LaneGroup.lua:119
+function	LaneGroup:is_enemy() -> boolean	types/LaneGroup.lua:127
+function	LaneGroup:is_jungle_camp() -> boolean	types/LaneGroup.lua:135
+function	LaneGroup:is_lane_group() -> boolean	types/LaneGroup.lua:143
+function	LaneGroup:is_position_visible() -> boolean	types/LaneGroup.lua:151
+function	LaneGroup:new(arg2: any, arg3: any) -> table|nil	types/LaneGroup.lua:162
+function	LaneGroup:position() -> any	types/LaneGroup.lua:170
+function	LaneGroup:position_draw() -> any	types/LaneGroup.lua:178
+function	LaneGroup:remove_creep(creep: any)	types/LaneGroup.lua:187
+function	LaneGroup:type() -> any	types/LaneGroup.lua:195
+function	LaneGroup:update_path()	types/LaneGroup.lua:203
+function	LaneGroup:update_position()	types/LaneGroup.lua:211
+type	ProjectilesByName	types/ProjectilesByName.lua:4
+function	ProjectilesByName.__index(t: any, k: any) -> any	types/ProjectilesByName.lua:15
+type	RenderHitbox	types/RenderHitbox.lua:4
+function	RenderHitbox:delete()	types/RenderHitbox.lua:12
+function	RenderHitbox:disable_condition(new_disable_fn: function) -> any	types/RenderHitbox.lua:21
+function	RenderHitbox.disable_func() -> any	types/RenderHitbox.lua:28
+function	RenderHitbox.func()	types/RenderHitbox.lua:34
+function	RenderHitbox:on_frame(enable: boolean)	types/RenderHitbox.lua:42
+function	RenderHitbox:on_key_event_once(data: table)	types/RenderHitbox.lua:50
+function	RenderHitbox.on_key_event_once_cb(data: table)	types/RenderHitbox.lua:57
+function	RenderHitbox:override_key_code(new_key_code: any) -> any	types/RenderHitbox.lua:66
+function	RenderHitbox.release_func() -> any	types/RenderHitbox.lua:73
+type	ScriptWidget	types/ScriptWidget.lua:4
+function	ScriptWidget:__call(value: any) -> any	types/ScriptWidget.lua:14
+function	ScriptWidget:_callback_func(callback_ref: function)	types/ScriptWidget.lua:22
+function	ScriptWidget._vis_condition() -> any	types/ScriptWidget.lua:29
+function	ScriptWidget:bind(name: string, def_value: any, icon: any, tooltip: string) -> table	types/ScriptWidget.lua:41
+function	ScriptWidget:button(name: string, func: function, icon: any, tooltip: string, alt_style: any, size: any) -> table	types/ScriptWidget.lua:55
+function	ScriptWidget:colorpicker(name: string, color: Color, icon: any, tooltip: string) -> table	types/ScriptWidget.lua:67
+function	ScriptWidget:combo(name: string, array: table, def_value: any, icon: any, tooltip: string) -> table	types/ScriptWidget.lua:80
+function	ScriptWidget:disable(state: any) -> any	types/ScriptWidget.lua:89
+function	ScriptWidget:disable_condition(func: function, set_on: any) -> ScriptWidget	types/ScriptWidget.lua:99
+function	ScriptWidget:down() -> any	types/ScriptWidget.lua:107
+function	ScriptWidget:down_once() -> any	types/ScriptWidget.lua:115
+function	ScriptWidget:drag_restrict(state: any) -> any	types/ScriptWidget.lua:124
+function	ScriptWidget:icon(icon: any, offset: any) -> any	types/ScriptWidget.lua:134
+function	ScriptWidget:image(image: any, offset: any) -> any	types/ScriptWidget.lua:144
+function	ScriptWidget:input(name: string, def_value: any, icon: any, tooltip: string) -> table	types/ScriptWidget.lua:156
+function	ScriptWidget:label(name: string, icon: any, tooltip: string) -> table	types/ScriptWidget.lua:167
+function	ScriptWidget:link_to_ui_disable_condition(ui_table: table) -> ScriptWidget	types/ScriptWidget.lua:176
+function	ScriptWidget:link_to_ui_visible_condition(ui_table: table) -> ScriptWidget	types/ScriptWidget.lua:185
+function	ScriptWidget:list(only_enabled: boolean) -> any	types/ScriptWidget.lua:194
+function	ScriptWidget:multicombo(name: string, array: table, def_value: any, icon: any, tooltip: string) -> table	types/ScriptWidget.lua:207
+function	ScriptWidget:multiselectable(name: string, array: table, expand: any, icon: any, tooltip: string, drag_restrict: any, single_restrict: any) -> table	types/ScriptWidget.lua:222
+function	ScriptWidget:override_gear_icon(icon: any) -> ScriptWidget	types/ScriptWidget.lua:231
+function	ScriptWidget:override_gear_name(new_name: string) -> ScriptWidget	types/ScriptWidget.lua:240
+function	ScriptWidget:override_gear_size(is_small: boolean) -> ScriptWidget	types/ScriptWidget.lua:249
+function	ScriptWidget:set(...: any) -> any	types/ScriptWidget.lua:258
+function	ScriptWidget:set_callback(func: function, preload: any) -> ScriptWidget	types/ScriptWidget.lua:268
+function	ScriptWidget:set_toggle(value: any) -> ScriptWidget	types/ScriptWidget.lua:277
+function	ScriptWidget:single_restrict(state: any) -> any	types/ScriptWidget.lua:286
+function	ScriptWidget:slider(name: string, min: number, max: number, def_value: any, format: string, icon: any, tooltip: string) -> table	types/ScriptWidget.lua:301
+function	ScriptWidget:switch(name: string, def_value: any, icon: any, tooltip: string) -> table	types/ScriptWidget.lua:313
+function	ScriptWidget:toggle() -> any	types/ScriptWidget.lua:321
+function	ScriptWidget:tooltip(text: string) -> any	types/ScriptWidget.lua:330
+function	ScriptWidget:unset_callback(func: function) -> ScriptWidget	types/ScriptWidget.lua:339
+function	ScriptWidget.update(ref: any) -> any	types/ScriptWidget.lua:347
+function	ScriptWidget:visible(state: any) -> any	types/ScriptWidget.lua:356
+function	ScriptWidget:visible_condition(func: function, set_on: any) -> ScriptWidget	types/ScriptWidget.lua:366
+type	ThreatData	types/ThreatData.lua:4
+field	ThreatData.ability?: userdata	types/ThreatData.lua:5
+field	ThreatData.entity?: userdata	types/ThreatData.lua:6
+field	ThreatData.type?: any	types/ThreatData.lua:7
+field	ThreatData.name?: string	types/ThreatData.lua:8
+field	ThreatData.start_time?: number	types/ThreatData.lua:9
+field	ThreatData.time?: number	types/ThreatData.lua:10
+field	ThreatData.position?: Vector	types/ThreatData.lua:11
+field	ThreatData.start_position?: Vector	types/ThreatData.lua:12
+field	ThreatData.end_position?: Vector	types/ThreatData.lua:13
+field	ThreatData.target?: userdata	types/ThreatData.lua:14
+field	ThreatData.velocity?: Vector	types/ThreatData.lua:15
+field	ThreatData.speed?: number	types/ThreatData.lua:16
+field	ThreatData.distance?: number	types/ThreatData.lua:17
+field	ThreatData.cast_point?: number	types/ThreatData.lua:18
+field	ThreatData.projectile?: any	types/ThreatData.lua:19
+field	ThreatData.cp_2?: Vector	types/ThreatData.lua:20
+field	ThreatData.cp_5?: Vector	types/ThreatData.lua:21
+type	UnitOrderData	types/UnitOrderData.lua:4
+field	UnitOrderData.order: integer	types/UnitOrderData.lua:5
+field	UnitOrderData.ability?: userdata	types/UnitOrderData.lua:6
+field	UnitOrderData.npc?: userdata	types/UnitOrderData.lua:7
+field	UnitOrderData.target?: userdata	types/UnitOrderData.lua:8
+field	UnitOrderData.position?: Vector	types/UnitOrderData.lua:9
+field	UnitOrderData.orderIssuer?: integer	types/UnitOrderData.lua:10
+field	UnitOrderData.player?: userdata	types/UnitOrderData.lua:11
+field	UnitOrderData.identifier?: string	types/UnitOrderData.lua:12
+field	UnitOrderData.showEffects?: boolean	types/UnitOrderData.lua:13
+field	UnitOrderData.queue?: boolean	types/UnitOrderData.lua:14
+field	UnitOrderData.curtime?: number	types/UnitOrderData.lua:15
+type	__AbilityData	types/__AbilityData.lua:4
+field	__AbilityData.ref: userdata|nil	types/__AbilityData.lua:5
+instance-call	__AbilityData:__call() -> userdata|nil	types/__AbilityData.lua:14
+function	__AbilityData:can_be_casted(ignore_hidden_check: boolean) -> boolean	types/__AbilityData.lua:23
+function	__AbilityData:cast_notarget()	types/__AbilityData.lua:29
+function	__AbilityData:cast_position(pos: Vector)	types/__AbilityData.lua:36
+function	__AbilityData:cast_target(target: any)	types/__AbilityData.lua:43
+function	__AbilityData:cast_time_timer() -> number	types/__AbilityData.lua:50
+function	__AbilityData:cast_vector(position: Vector, direction: Vector, queue: boolean, show_effects: any)	types/__AbilityData.lua:60
+function	__AbilityData:cast_vector_target(target: any, direction: Vector, queue: boolean, show_effects: any)	types/__AbilityData.lua:70
+function	__AbilityData:charges() -> number	types/__AbilityData.lua:77
+function	__AbilityData:damage_true(target: any, include_phylactery: boolean) -> number	types/__AbilityData.lua:87
+function	__AbilityData:delay() -> number	types/__AbilityData.lua:94
+function	__AbilityData:get_behavior() -> integer	types/__AbilityData.lua:101
+function	__AbilityData:has_behavior(behavior: any) -> boolean	types/__AbilityData.lua:109
+function	__AbilityData:in_phase() -> boolean	types/__AbilityData.lua:116
+function	__AbilityData:init(ref: any)	types/__AbilityData.lua:123
+function	__AbilityData:is_castable(mana: number) -> boolean	types/__AbilityData.lua:131
+function	__AbilityData:is_hidden() -> boolean	types/__AbilityData.lua:138
+function	__AbilityData:is_toggled() -> boolean	types/__AbilityData.lua:145
+function	__AbilityData:name() -> string	types/__AbilityData.lua:152
+function	__AbilityData:name_timer() -> any	types/__AbilityData.lua:159
+function	__AbilityData:owner() -> userdata|nil	types/__AbilityData.lua:166
+function	__AbilityData:point() -> number	types/__AbilityData.lua:173
+function	__AbilityData:point_left(include_cast_delay: number) -> number	types/__AbilityData.lua:181
+function	__AbilityData:radius() -> number	types/__AbilityData.lua:188
+function	__AbilityData:range() -> number	types/__AbilityData.lua:195
+function	__AbilityData:range_true() -> number	types/__AbilityData.lua:202
+function	__AbilityData:seconds_since_last_use() -> number	types/__AbilityData.lua:209
+function	__AbilityData:special_value(string_name: string, lvl: any) -> number	types/__AbilityData.lua:218
+function	__AbilityData:speed() -> number	types/__AbilityData.lua:225
+function	__AbilityData:toggle() -> any	types/__AbilityData.lua:232
+type	__CHeroTogglePanel	types/__CHeroTogglePanel.lua:4
+function	__CHeroTogglePanel:__call(npc: userdata) -> any	types/__CHeroTogglePanel.lua:13
+function	__CHeroTogglePanel:__init__(name: string, render_state_func: function, size_func_ref: function, ability_name_to_state: any, override_header_icon: any, override_header_text: any, disable_local_hero: any, [swap_to_enemies: boolean], [single_select: boolean], [include_summons: boolean], [cast_action: function])	types/__CHeroTogglePanel.lua:30
+function	__CHeroTogglePanel:_enforce_single_select()	types/__CHeroTogglePanel.lua:36
+function	__CHeroTogglePanel:_refresh_enabled_heroes()	types/__CHeroTogglePanel.lua:42
+function	__CHeroTogglePanel:_resolve_summon_entity(npc: userdata) -> any	types/__CHeroTogglePanel.lua:50
+function	__CHeroTogglePanel:_sync_roster() -> any	types/__CHeroTogglePanel.lua:57
+function	__CHeroTogglePanel:_toggle(entry: table)	types/__CHeroTogglePanel.lua:64
+function	__CHeroTogglePanel:get_enabled_heroes() -> any	types/__CHeroTogglePanel.lua:71
+function	__CHeroTogglePanel:is_enabled(npc: userdata) -> boolean	types/__CHeroTogglePanel.lua:79
+function	__CHeroTogglePanel:iterate(ctx: table) -> boolean	types/__CHeroTogglePanel.lua:88
+function	__CHeroTogglePanel:need_update_rt() -> boolean	types/__CHeroTogglePanel.lua:95
+function	__CHeroTogglePanel:on_update()	types/__CHeroTogglePanel.lua:101
+function	__CHeroTogglePanel:render(is_no_draw: boolean) -> boolean	types/__CHeroTogglePanel.lua:109
+function	__CHeroTogglePanel:try_cast(target: any, ctx: table) -> boolean	types/__CHeroTogglePanel.lua:118
+type	__ComboAbilitiesIndicator	types/__ComboAbilitiesIndicator.lua:4
+function	__ComboAbilitiesIndicator:__init__(ui_abilities: any, ui_items: any, work_condition: function)	types/__ComboAbilitiesIndicator.lua:14
+function	__ComboAbilitiesIndicator:create_text_panel(hotkey_container: any, is_item: boolean) -> any	types/__ComboAbilitiesIndicator.lua:23
+function	__ComboAbilitiesIndicator:get_ability_name_by_panel(hotkey_text_panel: any) -> string|nil	types/__ComboAbilitiesIndicator.lua:31
+function	__ComboAbilitiesIndicator:hide_all_panels()	types/__ComboAbilitiesIndicator.lua:37
+function	__ComboAbilitiesIndicator:is_valid_ability(name: string) -> boolean	types/__ComboAbilitiesIndicator.lua:45
+function	__ComboAbilitiesIndicator:on_ability_layout_changed()	types/__ComboAbilitiesIndicator.lua:51
+function	__ComboAbilitiesIndicator:on_game_end()	types/__ComboAbilitiesIndicator.lua:57
+function	__ComboAbilitiesIndicator:on_inventory_update(entity: userdata)	types/__ComboAbilitiesIndicator.lua:64
+function	__ComboAbilitiesIndicator:on_key_event() -> boolean	types/__ComboAbilitiesIndicator.lua:71
+function	__ComboAbilitiesIndicator:on_update()	types/__ComboAbilitiesIndicator.lua:77
+function	__ComboAbilitiesIndicator:set_info_abilities()	types/__ComboAbilitiesIndicator.lua:83
+function	__ComboAbilitiesIndicator:set_info_items()	types/__ComboAbilitiesIndicator.lua:89
+function	__ComboAbilitiesIndicator:set_opacity(panel: any, opacity: any)	types/__ComboAbilitiesIndicator.lua:97
+function	__ComboAbilitiesIndicator:set_text_by_panel(panel: any, text: string, color: Color)	types/__ComboAbilitiesIndicator.lua:106
+function	__ComboAbilitiesIndicator:update_or_create_panels()	types/__ComboAbilitiesIndicator.lua:112
+function	__ComboAbilitiesIndicator:update_or_create_panels_abilities()	types/__ComboAbilitiesIndicator.lua:118
+function	__ComboAbilitiesIndicator:update_or_create_panels_items()	types/__ComboAbilitiesIndicator.lua:124
+function	__ComboAbilitiesIndicator:update_panels_visibility_all()	types/__ComboAbilitiesIndicator.lua:130
+function	__ComboAbilitiesIndicator:update_visible(panel: any) -> any	types/__ComboAbilitiesIndicator.lua:138
+type	__HeroData	types/__HeroData.lua:4
+field	__HeroData.ref: userdata|nil	types/__HeroData.lua:5
+field	__HeroData.unit_name: string	types/__HeroData.lua:6
+field	__HeroData.ability_by_name: table	types/__HeroData.lua:7
+field	__HeroData.team: integer	types/__HeroData.lua:8
+field	__HeroData.hp: number	types/__HeroData.lua:9
+field	__HeroData.maxhp: number	types/__HeroData.lua:10
+field	__HeroData.player_ref: userdata|nil	types/__HeroData.lua:11
+field	__HeroData.pos: Vector	types/__HeroData.lua:12
+field	__HeroData.prev_pos?: Vector	types/__HeroData.lua:13
+field	__HeroData.pos_draw?: Vector	types/__HeroData.lua:14
+field	__HeroData.mana: number	types/__HeroData.lua:15
+field	__HeroData.max_mana: number	types/__HeroData.lua:16
+field	__HeroData.mana_regen: number	types/__HeroData.lua:17
+field	__HeroData.hull: number	types/__HeroData.lua:18
+field	__HeroData.selected_units?: userdata[]	types/__HeroData.lua:19
+field	__HeroData.player_id?: integer	types/__HeroData.lua:20
+field	__HeroData.courier?: userdata	types/__HeroData.lua:21
+instance-call	__HeroData:__call() -> userdata|nil	types/__HeroData.lua:31
+function	__HeroData:_copy_from(source: any)	types/__HeroData.lua:39
+function	__HeroData:aghanim() -> boolean	types/__HeroData.lua:47
+function	__HeroData:amplify() -> number	types/__HeroData.lua:55
+function	__HeroData:astral_duration(include_unsafe_mods: boolean, disable_bkb_check: any) -> number	types/__HeroData.lua:65
+function	__HeroData:attack_range() -> number	types/__HeroData.lua:73
+function	__HeroData:attribute() -> number	types/__HeroData.lua:81
+function	__HeroData:bkb_duration() -> number	types/__HeroData.lua:89
+function	__HeroData:can_reflect_ability(include_mirror_shield: boolean) -> boolean	types/__HeroData.lua:98
+function	__HeroData:control_duration(ignore_hex: boolean) -> number	types/__HeroData.lua:107
+function	__HeroData:dist_to(ent: userdata) -> number	types/__HeroData.lua:116
+function	__HeroData:distance_2d(ent: userdata) -> number	types/__HeroData.lua:125
+function	__HeroData:enemy_heroes_in_radius(radius: number, exclude_illusions: boolean, exclude_dormant: boolean) -> userdata[]	types/__HeroData.lua:136
+function	__HeroData:full_reinit(ref: any)	types/__HeroData.lua:144
+function	__HeroData:get_abiltiy_by_name(name: string, [return_raw_ability: boolean]) -> __AbilityData|userdata|nil	types/__HeroData.lua:154
+function	__HeroData:ghost_duration() -> number	types/__HeroData.lua:162
+function	__HeroData:hex_duration() -> number	types/__HeroData.lua:170
+function	__HeroData:init(init_ref: any)	types/__HeroData.lua:178
+function	__HeroData:invul_duration(include_unsafe_mods: boolean, disable_bkb_check: any) -> number	types/__HeroData.lua:188
+function	__HeroData:is_alive() -> boolean	types/__HeroData.lua:196
+function	__HeroData:is_attack_immune() -> boolean	types/__HeroData.lua:204
+function	__HeroData:is_bkb() -> boolean	types/__HeroData.lua:212
+function	__HeroData:is_channeling() -> boolean	types/__HeroData.lua:220
+function	__HeroData:is_disarmed() -> boolean	types/__HeroData.lua:228
+function	__HeroData:is_doomed() -> boolean	types/__HeroData.lua:236
+function	__HeroData:is_ghosted() -> boolean	types/__HeroData.lua:244
+function	__HeroData:is_interractable() -> boolean	types/__HeroData.lua:252
+function	__HeroData:is_invisible() -> boolean	types/__HeroData.lua:260
+function	__HeroData:is_invulnerable() -> boolean	types/__HeroData.lua:268
+function	__HeroData:is_lotus_protected() -> boolean	types/__HeroData.lua:276
+function	__HeroData:is_magic_immune() -> boolean	types/__HeroData.lua:284
+function	__HeroData:is_no_hp_bar() -> boolean	types/__HeroData.lua:292
+function	__HeroData:is_nonrootable() -> boolean	types/__HeroData.lua:300
+function	__HeroData:is_nonslowable() -> boolean	types/__HeroData.lua:308
+function	__HeroData:is_out_of_game() -> boolean	types/__HeroData.lua:316
+function	__HeroData:is_passive_disabled() -> boolean	types/__HeroData.lua:324
+function	__HeroData:is_rooted() -> boolean	types/__HeroData.lua:332
+function	__HeroData:is_silenced() -> boolean	types/__HeroData.lua:340
+function	__HeroData:is_stunned(only_stun: any) -> boolean	types/__HeroData.lua:349
+function	__HeroData:is_taunted() -> boolean	types/__HeroData.lua:357
+function	__HeroData:is_unselectable() -> boolean	types/__HeroData.lua:365
+function	__HeroData:is_untargetable() -> boolean	types/__HeroData.lua:373
+function	__HeroData:is_untargetable_to_enemy() -> boolean	types/__HeroData.lua:381
+function	__HeroData:item(name: string, give_ref: boolean, ignore_slot_check_for_give_ref_arg: boolean) -> table|userdata|nil	types/__HeroData.lua:392
+function	__HeroData:linken_sphere() -> boolean	types/__HeroData.lua:400
+function	__HeroData:mirror_shield() -> boolean, table|nil	types/__HeroData.lua:409
+function	__HeroData:modifier(name: string) -> userdata|nil	types/__HeroData.lua:418
+function	__HeroData:modifier_duration(name: string) -> number	types/__HeroData.lua:427
+function	__HeroData:movespeed(disable_move_check: any, ignore_river: boolean) -> number	types/__HeroData.lua:437
+function	__HeroData:projectile_travel_time(distance: number, target_pos: Vector, projectile_speed: number) -> number	types/__HeroData.lua:448
+function	__HeroData:root_duration(disable_bkb_check: any) -> number	types/__HeroData.lua:457
+function	__HeroData:shard() -> boolean	types/__HeroData.lua:465
+function	__HeroData:silence_duration() -> number	types/__HeroData.lua:473
+function	__HeroData:stun_duration(only_stun: any) -> number	types/__HeroData.lua:483
+function	__HeroData:talent(talent_number: any) -> boolean	types/__HeroData.lua:492
+function	__HeroData:taunt_duration() -> number	types/__HeroData.lua:500
+function	__HeroData:time_to_face(target: any, type_: any) -> number	types/__HeroData.lua:510
+function	__HeroData:tornado_duration(disable_bkb_check: any) -> number	types/__HeroData.lua:519
+function	__HeroData:update()	types/__HeroData.lua:526
+function	__HeroData:update_draw()	types/__HeroData.lua:533
+module	__HudOverlayManager	types/__HudOverlayManager.lua:4
+function	__HudOverlayManager:constructor()	types/__HudOverlayManager.lua:11
+function	__HudOverlayManager:context_panel() -> PanoramaPanel|nil	types/__HudOverlayManager.lua:18
+function	__HudOverlayManager:GetInventorySlotBounds(slot: integer, [overwrite_cache: boolean]) -> any, any	types/__HudOverlayManager.lua:28
+function	__HudOverlayManager:GetInventorySlotPanel(slot: integer) -> PanoramaPanel|nil	types/__HudOverlayManager.lua:36
+function	__HudOverlayManager:GetLowerHudScale() -> number	types/__HudOverlayManager.lua:43
+function	__HudOverlayManager:GetShopLauncherScale() -> number	types/__HudOverlayManager.lua:50
+function	__HudOverlayManager:is_inventory_slot_panel_valid(slot: integer) -> boolean	types/__HudOverlayManager.lua:58
+function	__HudOverlayManager:lower_hud_panel() -> PanoramaPanel|nil	types/__HudOverlayManager.lua:65
+function	__HudOverlayManager:OnAbilityLayoutChanged()	types/__HudOverlayManager.lua:71
+function	__HudOverlayManager:OnGameEnd()	types/__HudOverlayManager.lua:77
+function	__HudOverlayManager:OnPreReload()	types/__HudOverlayManager.lua:83
+function	__HudOverlayManager:reset_inventory_slots_panel_cache()	types/__HudOverlayManager.lua:89
+function	__HudOverlayManager:reset_panel_caches()	types/__HudOverlayManager.lua:95
+function	__HudOverlayManager:ResetInventorySlotsBoundsCache()	types/__HudOverlayManager.lua:101
+function	__HudOverlayManager:ResetLowerHudScale()	types/__HudOverlayManager.lua:107
+function	__HudOverlayManager:ResetPanelBoundsCache()	types/__HudOverlayManager.lua:113
+function	__HudOverlayManager:ResetShopLauncherScale()	types/__HudOverlayManager.lua:119
+function	__HudOverlayManager:shop_launcher_panel() -> PanoramaPanel|nil	types/__HudOverlayManager.lua:126
+type	__ParticleObject	types/__ParticleObject.lua:4
+function	__ParticleObject:__init__()	types/__ParticleObject.lua:11
+function	__ParticleObject:control_point(control_point: any, value: any, recreates_on_change: any)	types/__ParticleObject.lua:21
+function	__ParticleObject:control_point_entity(control_point: any, entity: userdata, attach_type: any, attach_name: string, position: Vector, lock_orientation: any)	types/__ParticleObject.lua:33
+function	__ParticleObject:control_point_transform(control_point: any, position: Vector, angle: number)	types/__ParticleObject.lua:42
+function	__ParticleObject:create(path: any, attach: any, attach_entity: any) -> any	types/__ParticleObject.lua:53
+function	__ParticleObject:destroy(full_destroy: any) -> boolean	types/__ParticleObject.lua:62
+function	__ParticleObject:exists() -> boolean	types/__ParticleObject.lua:69
+function	__ParticleObject:recreate() -> boolean	types/__ParticleObject.lua:76
+function	__ParticleObject:should_draw(value: any)	types/__ParticleObject.lua:83
+type	__RenderTarget	types/__RenderTarget.lua:4
+function	__RenderTarget:draw(dbg: any)	types/__RenderTarget.lua:12
+function	__RenderTarget:init(id: any, w: number, h: number, draw_fn: function, position_fn: function, need_update_fn: function)	types/__RenderTarget.lua:24
+function	__RenderTarget:mark_dirty()	types/__RenderTarget.lua:30
+function	__RenderTarget:resize(new_w: any, new_h: any)	types/__RenderTarget.lua:38
+function	__RenderTarget:set_draw_fn(fn: function)	types/__RenderTarget.lua:45
+function	__RenderTarget:set_need_update_rt_fn(fn: function)	types/__RenderTarget.lua:52
+function	__RenderTarget:set_position_fn(fn: function)	types/__RenderTarget.lua:59
+type	__XRenderTarget	types/__XRenderTarget.lua:4
+function	__XRenderTarget:Color(color: Color) -> any	types/__XRenderTarget.lua:13
+function	__XRenderTarget:constructor(id: any, render_callback: function, size: any, position: any, color: Color, scale: number, uv_min: any, uv_max: any)	types/__XRenderTarget.lua:27
+function	__XRenderTarget:EndMultiRender()	types/__XRenderTarget.lua:33
+function	__XRenderTarget:IsMarkedDirty() -> boolean	types/__XRenderTarget.lua:40
+function	__XRenderTarget:MarkDirty()	types/__XRenderTarget.lua:46
+function	__XRenderTarget:Position(x: number, y: number) -> any	types/__XRenderTarget.lua:55
+function	__XRenderTarget:pre_render()	types/__XRenderTarget.lua:61
+function	__XRenderTarget:Render()	types/__XRenderTarget.lua:68
+function	__XRenderTarget:RenderCallback(render_callback: function) -> function	types/__XRenderTarget.lua:76
+function	__XRenderTarget:RenderMulti()	types/__XRenderTarget.lua:82
+function	__XRenderTarget:Scale(scale: number) -> number	types/__XRenderTarget.lua:90
+function	__XRenderTarget:Size(x: number, y: number) -> any	types/__XRenderTarget.lua:100
+function	__XRenderTarget:UvMax(x: number, y: number) -> any	types/__XRenderTarget.lua:109
+function	__XRenderTarget:UvMin(x: number, y: number) -> any	types/__XRenderTarget.lua:118

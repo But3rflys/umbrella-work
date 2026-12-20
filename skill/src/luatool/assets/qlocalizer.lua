@@ -1,10 +1,3 @@
---[[
-     ~ qLocalization
-     ~ automatic localization wrapper for Lua menu interfaces
-
-     ~ author: qfun (qfun_g9s)
-]]
-
 local qLocalization = (function()
 	local lib = {}
 
@@ -25,15 +18,20 @@ local qLocalization = (function()
 	do
 		helpers = {
 			resolve = a(function(root, path)
+				if type(path) ~= "string" or path == "" or path:sub(1, 1) == "." or path:sub(-1) == "." or path:find("..", 1, true) then
+					return nil
+				end
+
 				for key in path:gmatch("[^.]+") do
 					if type(root) ~= "table" then
-						return
+						return nil
 					end
 
 					root = root[key]
 				end
 
-				return root
+				if type(root) == "string" then return root end
+				return nil
 			end),
 
 			is_object = a(function(value)
@@ -73,16 +71,14 @@ local qLocalization = (function()
 
 		for i, name in ipairs(state.lang and state.lang:List() or {}) do
 			local code = name:match("%a+")
-
-			if code and translations[code] then
-				languages[i - 1] = code
-			end
+			if code then languages[i - 1] = code end
 		end
 
 		local localization = {
 			translations = translations,
 			languages = languages,
 			objects = {},
+			targets = setmetatable({}, { __mode = "k" }),
 		}
 
 		local methods
@@ -93,7 +89,13 @@ local qLocalization = (function()
 						language_index = state.lang:Get()
 					end
 
-					return localization.languages[language_index] or "en"
+					local code = localization.languages[language_index]
+					if not code then return "en" end
+					if localization.translations[code] then return code end
+					code = code:lower()
+					if localization.translations[code] then return code end
+					code = code:sub(1, 2)
+					return localization.translations[code] and code or "en"
 				end),
 
 				localize = a(function(path, language_index)
@@ -109,12 +111,11 @@ local qLocalization = (function()
 				end),
 
 				has = a(function(path)
-					if type(path) ~= "string" then
-						return false
+					if type(path) ~= "string" or path == "" then return false end
+					for _, dictionary in pairs(localization.translations) do
+						if helpers.resolve(dictionary, path) ~= nil then return true end
 					end
-
-					return helpers.resolve(localization.translations.en, path) ~= nil
-						or helpers.resolve(localization.translations[methods.get_language()], path) ~= nil
+					return false
 				end),
 
 				localize_items = a(function(items, language_index)
@@ -136,7 +137,9 @@ local qLocalization = (function()
 
 				apply = a(function(object, kind, path, language_index)
 					if kind == "label" then
-						object:ForceLocalization(methods.localize(path, language_index))
+						if methods.has(path) then
+							object:ForceLocalization(methods.localize(path, language_index))
+						end
 					elseif kind == "tooltip" then
 						object:ToolTip(methods.localize(path, language_index))
 					elseif kind == "items" then
@@ -149,6 +152,14 @@ local qLocalization = (function()
 
 				track = a(function(object, kind, path, apply_now)
 					local record = localization.objects[object]
+
+					if path == nil then
+						if record then
+							record[kind] = nil
+							if next(record) == nil then localization.objects[object] = nil end
+						end
+						return
+					end
 
 					if record == nil then
 						record = {}
@@ -163,7 +174,8 @@ local qLocalization = (function()
 				end),
 
 				register = a(function(object, path)
-					if not methods.has(path) or not helpers.has_method(object, "ForceLocalization") then
+					object = localization.targets[object] or object
+					if type(path) ~= "string" or path == "" or not helpers.has_method(object, "ForceLocalization") then
 						return
 					end
 
@@ -182,6 +194,7 @@ local qLocalization = (function()
 					if not helpers.is_object(target) then
 						return target
 					end
+					target = localization.targets[target] or target
 
 					local proxy
 
@@ -197,7 +210,8 @@ local qLocalization = (function()
 								local args = table.pack(...)
 
 								if bind_self and args[1] == proxy then
-									table.remove(args, 1)
+									table.move(args, 2, args.n, 1)
+									args[args.n] = nil
 									args.n = args.n - 1
 								end
 
@@ -206,12 +220,12 @@ local qLocalization = (function()
 									args.n = 2
 								end
 
-								local name_path, item_paths
+								local name_path, item_paths, setter_path
+								local update_items = key == "Update" and helpers.is_indexed_list(target)
 
 								if setters[key] then
 									if methods.has(args[1]) then
-										methods.track(target, setters[key], args[1], false)
-
+										setter_path = args[1]
 										args[1] = methods.localize(args[1])
 									end
 								else
@@ -225,7 +239,7 @@ local qLocalization = (function()
 
 									if key == "Combo" then
 										items_index = 2
-									elseif key == "Update" and helpers.is_indexed_list(target) then
+									elseif update_items then
 										items_index = 1
 									end
 
@@ -233,7 +247,7 @@ local qLocalization = (function()
 										local items, localized = methods.localize_items(args[items_index])
 
 										if localized then
-											item_paths = args[items_index]
+											item_paths = table.move(args[items_index], 1, #items, 1, {})
 											args[items_index] = items
 										end
 									end
@@ -245,6 +259,13 @@ local qLocalization = (function()
 									results = table.pack(member(target, table.unpack(args, 1, args.n)))
 								else
 									results = table.pack(member(table.unpack(args, 1, args.n)))
+								end
+
+								if setters[key] and args.n > 0 then
+									methods.track(target, setters[key], setter_path, false)
+								elseif update_items and args.n > 0 then
+									methods.track(target, "items", item_paths, false)
+									item_paths = nil
 								end
 
 								for i = 1, results.n do
@@ -277,6 +298,7 @@ local qLocalization = (function()
 						end,
 					})
 
+					localization.targets[proxy] = target
 					return proxy
 				end),
 			}
@@ -309,8 +331,6 @@ local qLocalization = (function()
 				methods.update(language_index)
 			end
 		end, true)
-	else
-		Log.Write("[qLocalization] Language widget not found, using English fallback")
 	end
 
 	return lib

@@ -2,12 +2,14 @@
 High-resolution monotonic timer module. Loaded as a require-able library: local chronos = require('chronos'). Uses QueryPerformanceCounter on Windows for nanosecond-class precision.
 
 chronos.nanotime() -> number
-  Returns the current monotonic time in seconds with nanosecond precision. The returned value is relative to an unspecified epoch — only differences between two calls are meaningful.
+  Returns the current monotonic time in seconds with nanosecond precision. The starting point is unspecified. Use the difference between two calls to measure elapsed time.
+  Передай в `measure` функцию, время выполнения которой нужно измерить.
 ```lua
-local chronos = require('chronos')
+local chronos = require("chronos")
 
-local start = chronos.nanotime()
--- ... work ...
-local elapsed = chronos.nanotime() - start
-Log.Write("Elapsed: " .. tostring(elapsed) .. " seconds")
+local function measure(work)
+	local start = chronos.nanotime()
+	work()
+	return chronos.nanotime() - start
+end
 ```

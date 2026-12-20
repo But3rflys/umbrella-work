@@ -15,11 +15,10 @@ Entity.Get(index: integer) -> CEntity|nil
   ! Not the same as Entities.Get(index). See example.
   Returns entity by game index.
 ```lua
--- get_by_index.lua
-local hero = Heroes.GetLocal();
-local index = Entity.GetIndex(hero);
-local entity_by_index = Entity.Get(index);
-assert(hero == entity_by_index, "Entity.Get() is broken!"); -- true
+local hero = Heroes.GetLocal()
+if not hero then return end
+local index = Entity.GetIndex(hero)
+local entity = Entity.Get(index)
 ```
 Entity.GetIndex(entity: CEntity) -> integer
   Returns game index of entity.
@@ -39,26 +38,16 @@ Entity.GetNetOrigin(entity: CEntity) -> Vector
   Returns the entity's net position.
 Entity.GetRotation(entity: CEntity) -> Angle
   Returns the entity's rotation.
+  Точка в примере находится на 100 единиц впереди героя по направлению его взгляда.
 ```lua
--- forward_pos.lua
 return {
-    -- get local hero's forward position and draw a circle around it
-    OnUpdate = function ()
-        local hero = Heroes.GetLocal();
-        local rotation = Entity.GetRotation(hero);
-        -- forward_direction is a vector that points 100 units in direction of my hero's rotation
-        local forward_direction = rotation:GetForward():Normalized():Scaled(100);
-        -- add forward_direction to my hero's position to get the forward position
-        local forward_pos = Entity.GetAbsOrigin(hero) + forward_direction;
-        -- screen_x and screen_y are the coordinates of forward_pos on the screen
-        local screen_x, screen_y, is_on_screen = Renderer.WorldToScreen(forward_pos);
-        if is_on_screen then
-            -- draw a circle around the position
-            Renderer.SetDrawColor(255, 255, 255, 255);
-            Renderer.DrawFilledCircle(screen_x, screen_y, 10, 10);
-            -- result: https://i.imgur.com/ERf1Pxk.png
-        end
-    end
+	OnDraw = function()
+		local hero = Heroes.GetLocal()
+		if not hero then return end
+		local forward = Entity.GetRotation(hero):GetForward():Normalized():Scaled(100)
+		local pos, visible = Render.WorldToScreen(Entity.GetAbsOrigin(hero) + forward)
+		if visible then Render.FilledCircle(pos, 10, Color(255, 255, 255, 255)) end
+	end
 }
 ```
 Entity.GetAbsOriginXYZ(entity: CEntity) -> number, number, number
@@ -80,13 +69,13 @@ Entity.OwnedBy(entity: CEntity, owner: CEntity) -> boolean
   entity: - entity to check
   owner: - owner for comparison
 Entity.RecursiveGetOwner(entity: CEntity) -> CEntity|nil
-  Returns the entity's last owner. e.g. for CPlayer -> npc_dota_hero_ember_spirit -> npc_dota_hero_ember_spirit_fire_remnant ownership chain Entity.GetOwner(remnant) will return CPlayer.
+  Возвращает последнего владельца в цепочке. Для цепочки игрок -> герой -> призванный объект `Entity.RecursiveGetOwner` вернёт игрока.
 Entity.RecursiveOwnedBy(entity: CEntity, owner: CEntity) -> boolean
   Returns true if the entity is owned by another entity-owner. It will check the whole ownership chain.
   entity: entity to check
   owner: owner for comparison
 Entity.GetHeroesInRadius(entity: CEntity, radius: number, [teamType: Enum.TeamType = TEAM_ENEMY], [omitIllusions: boolean = false], [omitDormant: boolean = true]) -> CHero[]
-  Returns an array of all alive and visible heroes in radius of the entity. Exclude illusion.
+  Возвращает героев в радиусе. Чтобы исключить иллюзии, передай `true` в `omitIllusions`.
   entity: entity to get position
   radius: radius to search around
   teamType: relative to the entity
@@ -94,12 +83,11 @@ Entity.GetHeroesInRadius(entity: CEntity, radius: number, [teamType: Enum.TeamTy
   omitDormant: true if you want to get table without dormant units
 ```lua
 local hero = Heroes.GetLocal()
--- get all enemy heroes in 1200 radius
-local heroes_around = Entity.GetHeroesInRadius(hero, 1200)
-for i = 1, #heroes_around do
-	local hero = heroes_around[i];
-	Log.Write(NPC.GetUnitName(hero) .. " is near!");
-end
+if not hero then return end
+local enemies = Entity.GetHeroesInRadius(hero, 1200, Enum.TeamType.TEAM_ENEMY, true)
+local allies = Entity.GetUnitsInRadius(hero, 1200, Enum.TeamType.TEAM_FRIEND)
+local trees = Entity.GetTreesInRadius(hero, 400, true)
+local temporary_trees = Entity.GetTempTreesInRadius(hero, 400)
 ```
 Entity.GetUnitsInRadius(entity: CEntity, radius: number, [teamType: Enum.TeamType = TEAM_ENEMY], [omitIllusions: boolean = false], [omitDormant: boolean = true]) -> CNPC[]
   Returns an array of all alive and visible NPCs in radius of the entity.
@@ -108,44 +96,17 @@ Entity.GetUnitsInRadius(entity: CEntity, radius: number, [teamType: Enum.TeamTyp
   teamType: relative to the entity
   omitIllusions: true if you want to get table without illusions
   omitDormant: true if you want to get table without dormant units
-```lua
-local hero = Heroes.GetLocal()
--- get all ally NPCs in 1200 radius
-local units_around = Entity.GetUnitsInRadius(hero, 1200, Enum.TeamType.TEAM_FRIEND)
-for i = 1, #units_around do
-	local unit = units_around[i];
-	Log.Write(NPC.GetUnitName(unit) .. " is near!");
-end
-```
 Entity.GetTreesInRadius(entity: CEntity, radius: number, [active: boolean = true]) -> CTree[]
   ! Active means that tree is not destroyed.
   Returns an array of all not temporary trees in radius of the entity.
   entity: entity to get position
   radius: radius to search around
   active: true if you want to get table with active trees only, otherwise for inactive trees
-```lua
-local hero = Heroes.GetLocal()
--- get all trees in 400 radius
-local trees_around = Entity.GetTreesInRadius(hero, 400, true)
-for i = 1, #trees_around do
-	local tree = trees_around[i];
-	Log.Write(Entity.GetClassName(tree) .. " is near!");
-end
-```
 Entity.GetTempTreesInRadius(entity: CEntity, radius: number) -> CTree[]
   ! Temporary trees are trees planted by abilities or items.
   Returns an array of all temporary trees in radius of the entity.
   entity: entity to get position
   radius: radius to search around
-```lua
-local hero = Heroes.GetLocal()
--- get all trees in 400 radius
-local trees_around = Entity.GetTempTreesInRadius(hero, 400)
-for i = 1, #trees_around do
-	local tree = trees_around[i];
-	Log.Write(Entity.GetClassName(tree) .. " is near!");
-end
-```
 Entity.IsControllableByPlayer(entity: CEntity, playerId: integer) -> boolean
   Returns true if entity is controllable by player.
   entity: entity to check

@@ -1,21 +1,32 @@
 param([switch]$Strict)
 
+$ErrorActionPreference = 'Stop'
 $root = Split-Path -Parent $PSScriptRoot
 $src = Join-Path $root 'src\luatool'
-$out = Join-Path $root 'umbrella-lua\scripts\luatool.exe'
-$csc = @("$env:WINDIR\Microsoft.NET\Framework64\v4.0.30319\csc.exe", "$env:WINDIR\Microsoft.NET\Framework\v4.0.30319\csc.exe") | Where-Object { Test-Path $_ } | Select-Object -First 1
-if (-not $csc) { 'ERROR csc.exe from .NET Framework 4 not found'; exit 1 }
+$skill = Join-Path $root 'umbrella-lua'
+$out = Join-Path $skill 'scripts\luatool.exe'
+$csc = @(
+    "$env:WINDIR\Microsoft.NET\Framework64\v4.0.30319\csc.exe"
+    "$env:WINDIR\Microsoft.NET\Framework\v4.0.30319\csc.exe"
+) | Where-Object { Test-Path -LiteralPath $_ } | Select-Object -First 1
+if (!$csc) { throw 'csc.exe from .NET Framework 4 not found' }
 
-$files = Get-ChildItem $src -Filter *.cs | ForEach-Object { $_.FullName }
-New-Item -ItemType Directory -Force (Split-Path $out) | Out-Null
-& $csc /nologo /optimize+ /target:exe /platform:anycpu "/out:$out" "/resource:$src\assets\qlocalizer.lua,qlocalizer.lua" "/resource:$src\assets\template.lua,template.lua" $files
-if ($LASTEXITCODE -ne 0) { 'BUILD FAILED'; exit 1 }
-"BUILT $out ($([math]::Round((Get-Item $out).Length / 1KB)) KB)"
-$env:UMBRELLA_LUA_NO_UPDATE = '1'
-$num = (& $out version | Select-Object -First 1) -replace '^umbrella-lua ', ''
+$files = Get-ChildItem -LiteralPath $src -Filter '*.cs' -File | Sort-Object Name | ForEach-Object { $_.FullName }
+$assets = 'qlocalizer.lua', 'template.lua', 'storage.lua' | ForEach-Object { "/resource:$src\assets\$_,$_" }
+New-Item -ItemType Directory -Force -Path (Split-Path -Parent $out) | Out-Null
+& $csc /nologo /optimize+ /target:exe /platform:anycpu /reference:System.Web.Extensions.dll "/out:$out" $assets $files
+if ($LASTEXITCODE -ne 0) { throw 'Build failed' }
+
+$version = [Version](Get-Item -LiteralPath $out).VersionInfo.FileVersion
+$num = $version.ToString(3)
+"BUILT $out ($([math]::Round((Get-Item -LiteralPath $out).Length / 1KB)) KB)"
+"VERSION $num"
 $readme = [IO.File]::ReadAllText((Join-Path $root 'README.md'))
-if ($readme.Contains("**$num**")) { "VERSION $num" }
-else {
-    "WARN README.md does not show version **$num**, update it"
-    if ($Strict) { exit 1 }
+if (!$readme.Contains("**$num**")) {
+    $message = "README.md does not show version **$num**"
+    if ($Strict) { throw $message }
+    Write-Warning $message
+}
+if ($Strict) {
+    & (Join-Path $PSScriptRoot 'test.ps1') -Skill $skill
 }

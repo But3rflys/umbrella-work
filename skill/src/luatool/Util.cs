@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.IO;
+using System.Linq;
 using System.Reflection;
 using System.Text;
 using System.Text.RegularExpressions;
@@ -11,24 +12,49 @@ namespace LuaTool
     {
         public string Path;
         public string Text;
-        public bool Crlf;
+        string newline;
+        byte[] original;
         public bool Bom;
 
         public static SourceFile Read(string path)
         {
             byte[] bytes = File.ReadAllBytes(path);
-            SourceFile f = new SourceFile { Path = path };
+            SourceFile f = new SourceFile { Path = path, original = bytes };
             f.Bom = bytes.Length >= 3 && bytes[0] == 0xEF && bytes[1] == 0xBB && bytes[2] == 0xBF;
             string text = new UTF8Encoding(false).GetString(bytes, f.Bom ? 3 : 0, bytes.Length - (f.Bom ? 3 : 0));
-            f.Crlf = text.Contains("\r\n");
-            f.Text = text.Replace("\r\n", "\n");
+            f.newline = text.Contains("\r\n") ? "\r\n" : text.Contains("\r") ? "\r" : "\n";
+            f.Text = text.Replace("\r\n", "\n").Replace('\r', '\n');
             return f;
         }
 
-        public void Write(string text)
+        public void Replace(string text, bool dryRun, bool backup)
         {
-            string output = Crlf ? text.Replace("\n", "\r\n") : text;
-            File.WriteAllText(Path, output, new UTF8Encoding(Bom));
+            string target = System.IO.Path.GetFullPath(Path);
+            string copy = target + ".bak";
+            Encoding utf8 = new UTF8Encoding(Bom, true);
+            byte[] expected = utf8.GetBytes(Text.Replace("\n", newline));
+            if (!original.Skip(Bom ? 3 : 0).SequenceEqual(expected))
+                throw new InvalidDataException("source has mixed line endings or invalid UTF-8, normalize it before migration");
+            if (backup && (File.Exists(copy) || Directory.Exists(copy)))
+                throw new InvalidDataException("backup already exists: " + copy);
+            if (dryRun) return;
+
+            string temp = System.IO.Path.Combine(System.IO.Path.GetDirectoryName(target), System.IO.Path.GetRandomFileName());
+            var stream = new FileStream(temp, FileMode.CreateNew, FileAccess.Write, FileShare.None);
+            try
+            {
+                using (stream)
+                using (var writer = new StreamWriter(stream, utf8))
+                    writer.Write(text.Replace("\n", newline));
+                if (!File.ReadAllBytes(target).SequenceEqual(original))
+                    throw new InvalidDataException("the source changed during migration, please retry");
+                if (backup) File.Copy(target, copy, false);
+                File.Replace(temp, target, null);
+            }
+            finally
+            {
+                File.Delete(temp);
+            }
         }
     }
 
@@ -79,12 +105,6 @@ namespace LuaTool
             return line;
         }
 
-        public static int LibraryEnd(string text)
-        {
-            Match m = LibEndRx.Match(text);
-            return m.Success ? m.Index + m.Length : 0;
-        }
-
         public static string[] Words(string name)
         {
             return Regex.Split(name, @"[_\-\s]+").WhereNotEmpty();
@@ -125,27 +145,20 @@ namespace LuaTool
         public static string DefaultPrefix(string fileName)
         {
             fileName = StripVersion(fileName);
-            StringBuilder sb = new StringBuilder();
-            foreach (string w in Words(fileName))
-            {
-                char c = char.ToLowerInvariant(w[0]);
-                if ((c >= 'a' && c <= 'z') || (c >= '0' && c <= '9')) sb.Append(c);
-            }
-            string p = sb.ToString();
-            if (p.Length < 2)
-            {
-                string clean = Regex.Replace(fileName.ToLowerInvariant(), "[^a-z0-9]", "");
-                p = clean.Substring(0, Math.Min(3, clean.Length));
-            }
-            if (p.Length == 0 || !(p[0] >= 'a' && p[0] <= 'z')) p = "s" + p;
-            return p;
+            string[] words = Words(fileName.ToLowerInvariant());
+            string letters = new string(words.Select(w => w[0]).Where(c => c >= 'a' && c <= 'z').Take(3).ToArray());
+            if (letters.Length >= 2) return letters;
+            letters = Regex.Replace(fileName.ToLowerInvariant(), "[^a-z]", "");
+            if (letters.Length == 0) letters = Regex.Replace(Slug(fileName, 3), "[^a-z]", "");
+            if (letters.Length < 2) return letters.Length == 1 ? letters + "s" : "sc";
+            return letters.Substring(0, Math.Min(3, letters.Length));
         }
 
         public static string CleanPrefix(string prefix)
         {
-            string p = Regex.Replace((prefix ?? "").ToLowerInvariant(), "[^a-z0-9]", "");
-            if (p.Length == 0 || !(p[0] >= 'a' && p[0] <= 'z')) p = "s" + p;
-            return p;
+            if (!Regex.IsMatch(prefix ?? "", @"\A[a-zA-Z]{2,3}\z"))
+                throw new ArgumentException("--prefix expects 2 or 3 Latin letters.");
+            return prefix.ToLowerInvariant();
         }
 
         public static bool IsCyrillic(string v)
@@ -200,7 +213,23 @@ namespace LuaTool
 
         public static string Quote(string value)
         {
-            return "\"" + value.Replace("\\", "\\\\").Replace("\"", "\\\"") + "\"";
+            StringBuilder result = new StringBuilder("\"");
+            foreach (char ch in value)
+            {
+                switch (ch)
+                {
+                    case '"': result.Append("\\\""); break;
+                    case '\\': result.Append("\\\\"); break;
+                    case '\n': result.Append("\\n"); break;
+                    case '\r': result.Append("\\r"); break;
+                    case '\t': result.Append("\\t"); break;
+                    default:
+                        if (ch < 32 || ch == 127) result.Append("\\x").Append(((int)ch).ToString("X2"));
+                        else result.Append(ch);
+                        break;
+                }
+            }
+            return result.Append('"').ToString();
         }
     }
 }

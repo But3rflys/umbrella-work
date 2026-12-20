@@ -1,52 +1,60 @@
 # table
-Extensions for the built-in Lua table library.
+
+Дополнения Umbrella к таблицам Lua. Имена в другом регистре см. в [расширениях Lua](../extended/README.md).
 
 table.IsEmpty(t: table) -> boolean
-  Returns true if the table has no entries.
+  Проверяет, пуста ли таблица.
+
 table.Length(t: table) -> integer
-  Counts ALL entries (array + hash), unlike #t which only counts the sequence part.
+  Считает все записи, включая именованные ключи. Оператор `#` для этого не подходит.
+
 table.Keys(t: table) -> table
-  Returns a new array containing all keys of the table.
+  Собирает ключи в массив.
+
 table.Values(t: table) -> table
-  Returns a new array containing all values of the table.
+  Собирает значения в массив.
+
 table.Sum(t: table) -> number
-  Returns the sum of all numeric values in the table. Non-numeric values are skipped.
+  Суммирует числа, пропуская остальные значения.
+
 table.Reverse(t: T[]) -> T[]
-  *Generic: T* Returns a new array with the sequence part of t in reverse order.
+  Создаёт массив с элементами в обратном порядке.
+
 table.CopyShallow(orig: T, [ignore_mt: boolean = false]) -> T
-  *Generic: T : table* Creates a shallow copy of the table. Copies the metatable unless ignore_mt is true.
-  ignore_mt: If true, the metatable is not copied
+  Создаёт поверхностную копию. При `ignore_mt = true` метатаблица не копируется.
+
 table.Copy(orig: T) -> T
-  *Generic: T : table* Deep-copies a table with cycle detection. Metatables are preserved.
+  Создаёт глубокую копию с сохранением метатаблиц.
+
 table.KvSwap(t: table, [v_to_true: boolean = false]) -> table
-  Swaps keys and values. If v_to_true is true, all new values become true instead of the original key.
-  v_to_true: If true, new values are true instead of the original key
+  Меняет ключи и значения местами. При `v_to_true = true` записывает `true` для каждого нового ключа.
+
 table.Merge(...: table) -> table
-  Concatenates array-part entries from all argument tables into a new array.
-  ...: Tables to merge
+  Собирает элементы массивов в новый массив. Для совместимости с дополнительным API передай хотя бы одну таблицу.
+
 table.MergeHm(...: table) -> table
-  Merges all key-value pairs from argument tables into a new table. Later tables overwrite earlier ones.
-  ...: Tables to merge
+  Объединяет таблицы. При совпадении ключей остаётся последнее значение. Для совместимости передай хотя бы одну таблицу.
+
 table.Diff(new_t: table, old_t: table) -> table
-  Returns entries in new_t whose values differ from old_t (compared by rawequal).
+  Возвращает записи `new_t`, отличающиеся от `old_t` при сравнении через `rawequal`.
+
 table.Sorted(t: T[], [compare_func: fun(a: T, b: T):boolean = nil]) -> T[]
-  *Generic: T* Sorts the table in-place via the built-in table.sort, then returns it.
-  compare_func: Optional comparison function
+  Сортирует исходную таблицу на месте через `table.sort` и возвращает её.
+
 table.Map(t: table, func: fun(value: any, key: any):any) -> table
-  Applies func(value, key) to every entry and returns a new array of results.
-  func: Callback func(value, key) -> new_value
+  Вызывает `func(value, key)` для каждой записи и собирает результаты в массив.
+
 table.Filter(t: T[], func: fun(value: T, key: integer):boolean) -> T[]
-  *Generic: T* Returns a new array containing only entries for which func(value, key) returns true.
-  func: Predicate func(value, key) -> boolean
+  Создаёт массив из элементов, для которых `func(value, key)` вернула `true`.
+
 table.Any(t: table, func: fun(value: any, key: any):boolean) -> boolean
-  Returns true if func(value, key) returns true for at least one entry.
-  func: Predicate func(value, key) -> boolean
+  Проверяет, что условие выполнено хотя бы для одной записи.
+
 table.All(t: table, func: fun(value: any, key: any):boolean) -> boolean
-  Returns true if func(value, key) returns true for every entry.
-  func: Predicate func(value, key) -> boolean
+  Проверяет, что условие выполнено для каждой записи.
+
 table.Find(t: table, element: any) -> any, any
-  Finds the first entry matching element by raw equality. Returns value, key on match, or nil if not found.
-  element: Element to search for
+  Ищет по прямому равенству. При совпадении возвращает значение и ключ, при отсутствии совпадения возвращает `nil`. В kq7v указан только один результат. Проверь ключ, прежде чем им пользоваться.
+
 table.RemoveElement(t: table, element: any|function) -> boolean
-  Removes the first matching element from the array-part of t. If element is a function, it is used as a predicate func(value, index) -> boolean. Otherwise, finds by raw equality. Shifts remaining elements down to maintain order.
-  element: Element to find or predicate function
+  Удаляет первое совпадение в массиве и сдвигает следующие элементы. Условием может быть значение или функция `func(value, index) -> boolean`. В kq7v тип результата не уточнён.
