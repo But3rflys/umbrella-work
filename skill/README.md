@@ -81,7 +81,7 @@ python tools/import_api.py C:\path\to\Umbrella-API --check
 
 | версия | дата | файл | загрузок |
 | --- | --- | --- | --- |
-| [`umbrella-lua-v2.1.1`](https://github.com/But3rflys/umbrella-work/releases/tag/umbrella-lua-v2.1.1) | 2026-12-20 | [umbrella-lua.zip](https://github.com/But3rflys/umbrella-work/releases/download/umbrella-lua-v2.1.1/umbrella-lua.zip) | 95 |
+| [`umbrella-lua-v2.1.1`](https://github.com/But3rflys/umbrella-work/releases/tag/umbrella-lua-v2.1.1) | 2026-12-20 | [umbrella-lua.zip](https://github.com/But3rflys/umbrella-work/releases/download/umbrella-lua-v2.1.1/umbrella-lua.zip) | 132 |
 | [`umbrella-lua-v1.0.4`](https://github.com/But3rflys/umbrella-work/releases/tag/umbrella-lua-v1.0.4) | 2026-09-27 | [umbrella-lua.zip](https://github.com/But3rflys/umbrella-work/releases/download/umbrella-lua-v1.0.4/umbrella-lua.zip) | 360 |
 | [`umbrella-lua-v1.0.3`](https://github.com/But3rflys/umbrella-work/releases/tag/umbrella-lua-v1.0.3) | 2026-09-24 | [umbrella-lua.zip](https://github.com/But3rflys/umbrella-work/releases/download/umbrella-lua-v1.0.3/umbrella-lua.zip) | 72 |
 | [`umbrella-lua-v1.0.2`](https://github.com/But3rflys/umbrella-work/releases/tag/umbrella-lua-v1.0.2) | 2026-09-24 | [umbrella-lua.zip](https://github.com/But3rflys/umbrella-work/releases/download/umbrella-lua-v1.0.2/umbrella-lua.zip) | 5 |
