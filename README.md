@@ -61,14 +61,14 @@ MusicUI: unzip the archive, put `MusicUI.lua` into `scripts`, run `MusicUI.exe`.
 | [Lane Pull](scripts/lane_pull) | 566 | `lane-pull-v1.0.4` |
 | [DS Spot Block](scripts/ds_spot_block) | 115 | `ds-spot-block-v1.0.1` |
 | [Custom Background](scripts/custom_background) | 177 | `custom-background-v1.0.0` |
-| [Auto Stack](scripts/auto_stack) | 306 | `auto-stack-v1.1.0` |
-| [Draft Helper](scripts/draft_helper) | 2647 | `draft-helper-v2.0.0-beta.22` |
-| [MusicUI](scripts/musicui) | 1606 | `musicui-v1.0.8` |
+| [Auto Stack](scripts/auto_stack) | 307 | `auto-stack-v1.1.0` |
+| [Draft Helper](scripts/draft_helper) | 2650 | `draft-helper-v2.0.0-beta.22` |
+| [MusicUI](scripts/musicui) | 1626 | `musicui-v1.0.8` |
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset=".github/stats/stats-dark.svg">
   <img alt="Downloads over time" src=".github/stats/stats-light.svg" width="840">
 </picture>
 
-2026-12-24
+2026-12-25
 <!-- stats:end -->
